@@ -1,0 +1,64 @@
+{
+  "$version": 4,
+  "modelProviders": {
+    "openai": [
+      {
+        "id": "Qwen4-35B-A3B-oQ8e-mtp",
+        "name": "Qwen4 35B A3B local",
+        "envKey": "OMLX_QWEN4_KEY",
+        "baseUrl": "http://127.0.0.1:18085/v1",
+        "capabilities": {
+          "reasoning": {
+            "profile": "openai-effort",
+            "efforts": [
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "defaultEffort": "xhigh"
+          }
+        },
+        "generationConfig": {
+          "contextWindowSize": 189440,
+          "samplingParams": {
+            "max_tokens": 16384
+          },
+          "modalities": {
+            "image": true,
+            "video": true
+          },
+          "extra_body": {
+            "chat_template_kwargs": {
+              "preserve_thinking": true
+            }
+          },
+          "timeout": 900000,
+          "streamIdleTimeoutMs": 600000,
+          "maxRetries": 1
+        }
+      }
+    ]
+  },
+  "security": {
+    "auth": {
+      "selectedType": "openai"
+    }
+  },
+  "model": {
+    "name": "Qwen4-35B-A3B-oQ8e-mtp",
+    "reasoningEffort": "xhigh"
+  },
+  "context": {
+    "autoCompactThreshold": 0.85
+  },
+  "general": {
+    "enableAutoUpdate": false,
+    "enableAutoUpdateNotification": false
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "ui": {
+    "enableFollowupSuggestions": false
+  }
+}

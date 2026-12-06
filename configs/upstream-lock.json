@@ -1,0 +1,40 @@
+{
+  "omlx": {
+    "release": "0.8.5",
+    "commit": "318f6c65e1ba74772233e67b0c0e1b094f5ba96c",
+    "source_before": {
+      "omlx/utils/video.py": "3b6fe6a764379eac48562642da95fd982f0dead401f4fdfceafa5cdbbcbe74f6",
+      "omlx/engine/vlm.py": "d244ebb13b6e9240914ecfef9bcd0e8d450dd9d293eadbac19a15be79f3890f4"
+    },
+    "source_after": {
+      "omlx/utils/video.py": "61cd0da8cb98a1c8d0fea271ed4188b17140e2ddae04f6d03f2c38dd89db9ebd",
+      "omlx/engine/vlm.py": "295d49ac5196c7645ca268f6a6c26d176af3e19471269c84c151c0fc97b4cfb9"
+    },
+    "patch_sha256": "12add924b713dca9529ccb370c8304ef58abe20468f2be280e20bb2a00abcfae"
+  },
+  "qwen_code": {
+    "release": "0.29.4",
+    "file": "lib/chunks/chunk-E7GV6DAC.js",
+    "before": "f7212fa8076e224d31723fb7279347436e7159b9ef94e028eeaa0097f3fc204b",
+    "after": "990b3264aafa61d9d9cf7dbc04061c6c7a61ec565aac2fc767caf82d191a0663"
+  },
+  "weights": {
+    "repository": "mlx-community/Qwen4-35B-A3B-oQ8e-mtp",
+    "revision": "29cb24835d3c523ee1a1ebc70e29a33d450f61c0",
+    "license": "Apache-2.0",
+    "checked_config_and_code": {
+      "config.json": "4c7777e8bf37ce6c362e5824b1216797c05d27f4f87d1853f00af4b4c13eee84",
+      "tokenizer_config.json": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15",
+      "processor_config.json": "7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af",
+      "preprocessor_config.json": "87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b",
+      "video_preprocessor_config.json": "c84e9c5e79d3d05b7cdd19362a03d9b41cc1cc1af4c41b7ddabe399c1628a85a",
+      "generation_config.json": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+      "encoding_qwen4.py": "65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7",
+      "qwen4_detector.py": "c2d6667ed07497bda43030ad7e5b971d5248dd36a1e95f85fa2d80c8f42c3e05",
+      "processing_qwen4.py": "8dc71255f89c3011b1b5ff58fc273b924c758a7cc08b80655a319d41b582bef8",
+      "tokenization_qwen4.py": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18",
+      "model.safetensors.index.json": "d9edccb27171544f9cc1ece70daa31f683ce19b2cfea58f3c3d2b42529cf4c87",
+      "tiktoken.model": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315"
+    }
+  }
+}

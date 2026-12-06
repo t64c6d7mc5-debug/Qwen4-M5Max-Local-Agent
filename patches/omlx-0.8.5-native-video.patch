@@ -1,0 +1,147 @@
+--- a/omlx/utils/video.py
++++ b/omlx/utils/video.py
+@@ -26,7 +26,7 @@
+ # temporal patches of two frames and 3D mRoPE with a time axis. mlx-vlm's
+ # torch-free Qwen3-VL video processor turns a clip into pixel_values_videos +
+ # video_grid_thw and renders the per-patch timestamps into the prompt.
+-NATIVE_VIDEO_MODEL_TYPES = frozenset({"qwen3_5", "qwen3_5_moe"})
++NATIVE_VIDEO_MODEL_TYPES = frozenset({"qwen3_5", "qwen3_5_moe", "qwen4_moe"})
+ # Upper bound on sampled frames per clip (default sampling is 2 fps). Frames are
+ # decoded at source resolution before resizing, so this bounds host memory
+ # (~400 MB at 1080p); the prompt-token budget is set by max_pixels, not by it.
+@@ -295,7 +295,7 @@
+ 
+ 
+ def attach_native_video_processor(
+-    processor: Any, model_path: str | Path | None = None
++    processor: Any, model_path: str | Path | None = None, *, model_type: str | None = None
+ ) -> bool:
+     """Give a Qwen3-VL-family processor a torch-free video processor.
+ 
+@@ -336,15 +336,28 @@
+     }
+     options.update(_QWEN3_VL_VIDEO_PIXELS)
+     options.update(_read_video_preprocessor_config(model_path))
+-    options["max_frames"] = min(
+-        int(options.get("max_frames", NATIVE_VIDEO_MAX_FRAMES)),
+-        NATIVE_VIDEO_MAX_FRAMES,
+-    )
+-    processor.video_processor = Qwen3VLVideoProcessor(**options)
++    if model_type == "qwen4_moe":
++        from transformers.models.qwen3_vl.video_processing_qwen3_vl import (
++            Qwen3VLVideoProcessor as ReferenceVideoProcessor,
++        )
++
++        # Use the checkpoint processor's sampling rule, including odd frame
++        # counts. The MLX video loader accepts this reference callback and
++        # preserves its selected source indices for temporal embeddings.
++        native = Qwen3VLVideoProcessor(**options)
++        native.sample_frames = ReferenceVideoProcessor.sample_frames.__get__(native)
++        native.sample_frames_in_loader = True
++        processor.video_processor = native
++    else:
++        options["max_frames"] = min(
++            int(options.get("max_frames", NATIVE_VIDEO_MAX_FRAMES)),
++            NATIVE_VIDEO_MAX_FRAMES,
++        )
++        processor.video_processor = Qwen3VLVideoProcessor(**options)
+     return True
+ 
+ 
+-def native_video_token_count(info: VideoInfo, video_processor: Any) -> int:
++def native_video_requirements(info: VideoInfo, video_processor: Any) -> tuple[int, int]:
+     """Count the prompt tokens a clip expands to under mlx-vlm's sampling.
+ 
+     Mirrors ``mlx_vlm.utils.load_video`` (frame count from fps, bounded by
+@@ -358,14 +371,18 @@
+     sampling = resolve_video_sampling(
+         SimpleNamespace(video_processor=video_processor), {}
+     )
+-    step = sampling.frame_factor
+-    low = math.ceil(sampling.min_frames / step) * step
+-    high = math.floor(min(sampling.max_frames, info.frame_count) / step) * step
+     fps = info.fps if info.fps > 0 else 1.0
+-    frames = min(
+-        max(info.frame_count / fps * sampling.fps, low), high, info.frame_count
+-    )
+-    frames = math.floor(frames / step) * step
++    if getattr(video_processor, "sample_frames_in_loader", False):
++        metadata = SimpleNamespace(total_num_frames=info.frame_count, fps=fps)
++        frames = len(video_processor.sample_frames(metadata, fps=sampling.fps))
++    else:
++        step = sampling.frame_factor
++        low = math.ceil(sampling.min_frames / step) * step
++        high = math.floor(min(sampling.max_frames, info.frame_count) / step) * step
++        frames = min(
++            max(info.frame_count / fps * sampling.fps, low), high, info.frame_count
++        )
++        frames = math.floor(frames / step) * step
+ 
+     patch = video_processor.patch_size
+     merge = video_processor.merge_size
+@@ -386,7 +403,18 @@
+         ) from exc
+     groups = math.ceil(frames / temporal)
+     per_group = (height // patch) * (width // patch) // (merge * merge)
+-    return groups * (per_group + 12)
++    # The decoder holds RGB frames and their stacked uint8 copy. The processor
++    # can also hold the resized RGB array and its float32 normalization and
++    # patch buffers. Charge the full batch before materializing any clip.
++    decoded = frames * info.height * info.width * 3
++    processed = groups * temporal * height * width * 3
++    host_bytes = 2 * decoded + processed * (1 + 3 * 4)
++    return groups * (per_group + 12), host_bytes
++
++
++def native_video_token_count(info: VideoInfo, video_processor: Any) -> int:
++    tokens, _ = native_video_requirements(info, video_processor)
++    return tokens
+ 
+ 
+ def estimate_native_video_tokens(value: str, video_processor: Any) -> int:
+--- a/omlx/engine/vlm.py
++++ b/omlx/engine/vlm.py
+@@ -98,7 +98,7 @@
+     attach_native_video_processor,
+     estimate_native_video_tokens,
+     expand_video_parts,
+-    native_video_token_count,
++    native_video_requirements,
+     probe_video,
+     write_video_data_uri,
+ )
+@@ -2218,7 +2218,7 @@
+ 
+         if self.model_type in NATIVE_VIDEO_MODEL_TYPES:
+             self._native_video = attach_native_video_processor(
+-                self._processor, self._model_name
++                self._processor, self._model_name, model_type=self.model_type
+             )
+ 
+         if self.model_type == "unlimited-ocr":
+@@ -5813,13 +5813,24 @@
+         video_files: list[tuple[Path, str]] = []
+         try:
+             video_processor = getattr(self._processor, "video_processor", None)
++            decode_bytes = 0
+             for uri in videos:
+                 video_files.append(write_video_data_uri(uri))
+                 # Rejects undecodable or degenerate clips with a 400 before
+                 # mlx-vlm samples them.
+-                native_video_token_count(
++                _, host_bytes = native_video_requirements(
+                     probe_video(video_files[-1][0]), video_processor
+                 )
++                decode_bytes += host_bytes
++            if videos and model_type == "qwen4_moe":
++                scheduler = self._engine.engine.scheduler
++                ceiling = scheduler._memory_hard_limit_bytes
++                if ceiling > 0 and decode_bytes + scheduler._current_usage_bytes() > ceiling:
++                    raise InvalidRequestError(
++                        "Full native video decoding exceeds current memory headroom. "
++                        "Retry after releasing memory.",
++                        field="messages",
++                    )
+             video_kwargs = (
+                 {
+                     "videos": [str(path) for path, _ in video_files],

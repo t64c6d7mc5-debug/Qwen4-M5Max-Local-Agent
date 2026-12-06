@@ -1,0 +1,26 @@
+{
+  "scope": "Sanitized aggregates. Different workload timings are not matched comparisons.",
+  "hardware": {"chip": "M5 Max", "gpu_cores": 40, "unified_memory_gib": 64},
+  "baseline": {
+    "archived_mean_generation_tok_s": 121.6,
+    "archived_api_mean_prefill_tok_s": 2780.7,
+    "historical_operator_report_128K_generation_tok_s": 103.5,
+    "historical_operator_report_256K_prefill_tok_s": 2991,
+    "unverified_peak_prefill_tok_s": null
+  },
+  "context": {"configured_input_tokens": 189440, "configured_request_output_tokens": 16384, "verified_retrieval_input_tokens": 185000},
+  "cache": {
+    "immediate_170K": {"cached": 170359, "eligible": 170363, "percent": 99.9977},
+    "first_unseen_branch": {"cached": 163840, "eligible": 170338, "percent": 96.1852},
+    "interleaved_revisits": {"cached": 1022154, "eligible": 1362904, "percent": 74.9982, "samples": 8, "zero_hits": 2}
+  },
+  "production_soak": {
+    "agent_cli_minutes": 60.12, "wall_minutes": 73.61, "registered_rows": 158,
+    "business_correct": 126, "strict_file_deliveries": 119, "file_tasks": 126, "media_tasks_passed": 16,
+    "critical_pressure_samples": 0, "peak_footprint_gib": 49.89, "swap_change_gib_approx": 1.18
+  },
+  "v4_media": {"single_image": true, "multiple_images": true, "native_videos_passed": 3, "mixed_image_video_http": 400},
+  "v4_recovery": {"named_regression_cases": 14, "new_id_repeat_actual_effects_before": 2, "new_id_repeat_actual_effects_after": 1,
+    "isolated_public_reproduction": {"requests": 4, "actual_appends": 1}},
+  "official_comparison_boundary": "Stock oMLX 0.8.5 rejected the two historical original MP4 probes. The throughput baseline predates the local patches. No controlled 27B performance claim."
+}

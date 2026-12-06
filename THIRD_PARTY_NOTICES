@@ -1,0 +1,30 @@
+Qwen4 M5 Max Local Agent public technical preview
+
+This repository distributes Apache-2.0 project source, patch instructions and
+small upstream excerpts required for compatibility. Upstream notices are
+retained. The modifications are described in CHANGELOG.md and the patch names.
+
+oMLX 0.8.5, by Jun Kim and contributors
+  Apache-2.0
+  https://github.com/jundot/omlx/blob/318f6c65e1ba74772233e67b0c0e1b094f5ba96c/LICENSE
+  The native-video patch targets omlx/utils/video.py and omlx/engine/vlm.py.
+  Both source files declare SPDX-License-Identifier: Apache-2.0.
+
+Qwen Code 0.29.4, by the Qwen Code project and contributors
+  Apache-2.0
+  https://github.com/QwenLM/qwen-code/blob/v0.29.4/LICENSE
+  The local patch builder targets one official bundled module. It does not
+  distribute that module. The source excerpts preserve the upstream license.
+
+Qwen4-35B-A3B and mlx-community/Qwen4-35B-A3B-oQ8e-mtp
+  Both pinned model cards declare Apache-2.0.
+  https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920
+  https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ8e-mtp/tree/29cb24835d3c523ee1a1ebc70e29a33d450f61c0
+  Weights, local processor code, tokenizer data and model icons are acquired
+  independently. This repository contains configuration fingerprints only.
+
+Node.js, Python, MLX, mlx-vlm, Transformers, Pillow, FFmpeg and other runtime
+components remain in their upstream distributions and use their own terms.
+This repository ships no upstream app, runtime, font, Node package, compiled
+binary, model file or media fixture from a third party. The stage copies the
+user-installed runtimes locally with their original accompanying files.
