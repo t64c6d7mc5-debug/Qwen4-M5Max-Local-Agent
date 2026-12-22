@@ -41,7 +41,7 @@
 
 | 双路实时生成 | 逐请求明细 |
 | :---: | :---: |
-| [![双路生成](splash-r3/screens/01.png)](splash-r3/screens/01.png) | [![服务管理与日志](splash-r3/screens/05.png)](splash-r3/screens/03.png) |
+| [![双路生成](splash-r3/screens/01.png)](splash-r3/screens/01.png) | [![请求明细](splash-r3/screens/03.png)](splash-r3/screens/03.png) |
 
 [冷预填充](splash-r3/screens/02.png) · [服务管理与日志](splash-r3/screens/05.png) · [资源与精度](splash-r3/screens/04.png) · [窄屏布局](splash-r3/screens/06.png)
 

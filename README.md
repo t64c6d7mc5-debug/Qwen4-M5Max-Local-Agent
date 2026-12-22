@@ -41,7 +41,7 @@ The Chinese dashboard tracks active requests, queue time, generation speed, draf
 
 | Two active requests | Request history |
 | :---: | :---: |
-| [![Concurrent requests](splash-r3/screens/01.png)](splash-r3/screens/01.png) | [![Service controls and logs](splash-r3/screens/05.png)](splash-r3/screens/03.png) |
+| [![Concurrent requests](splash-r3/screens/01.png)](splash-r3/screens/01.png) | [![Request history](splash-r3/screens/03.png)](splash-r3/screens/03.png) |
 
 [Cold prefill](splash-r3/screens/02.png) · [Service controls and logs](splash-r3/screens/05.png) · [Memory and precision](splash-r3/screens/04.png) · [Narrow view](splash-r3/screens/06.png)
 
