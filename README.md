@@ -1,43 +1,118 @@
-# Qwen4 M5 Max Local Agent
+# Qwen4 Ultimate · Splash R3
 
-## Splash R3 · OpenCode Desktop
+**English** · [简体中文](README.zh-CN.md)　|　[Download R3](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/tag/splash-r3) · [Install](#installation) · [Dashboard](#dashboard) · [Legacy oMLX](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/tag/v0.1.0-alpha)
 
-[简体中文](README.zh-CN.md) · [R3 source and setup](splash-r3/) · [Release downloads](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/tag/splash-r3) · [Technical whitepaper](splash-r3/reports/Whitepaper.zh-CN.pdf) · [Excel](splash-r3/reports/Performance.xlsx)
+Run **Qwen4-35B-A3B-oQ8e-MTP** locally in OpenCode Desktop on Apple Silicon. The R3 production release pairs Splash 1.9.1 with Inco DFlash2 for image input, tool calls and long conversations. It keeps BF16 activations and KV, FP32 recurrent state and native XHigh reasoning.
 
-The R3 release adds the Splash 1.9.1 integration, Chinese dashboard, macOS launcher sources, compaction profiles, migration and rollback logic, benchmark drivers and anonymized measurements. The tested M5 Max has 64 GB unified memory. The 47-request production window had a median decode rate of **97.32 tok/s**. The eight-stream **838.61 tok/s** figure is aggregate throughput for a shared 32K prefix.
+![R3 production sample of 47 requests. Median decode 97.32 tok/s, median time to first token 142 ms, input reuse 82.12%.](splash-r3/screens/r3-en.svg)
 
-The public installer stages an isolated project. Supply the upstream model, tokenizer, draft, Splash archive and OpenCode separately. See [verification and limitations](splash-r3/REPRODUCE.md). The earlier oMLX setup below is retained for historical use.
+## oMLX vs Splash
 
-## Earlier oMLX release
+Measured on the same **M5 Max · 40-core GPU · 64 GB**. Decode speed is in tok/s. The arrows show oMLX → Splash in seconds. Each row is one paired observation.
 
-**Experimental · v0.1.0-alpha · production evaluation PARTIAL**
+| Workload | oMLX | Splash | Decode gain | First token (s) | End to end (s) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Short math | 156.97 | **285.00** | **+81.56%** | 4.085 → 0.080 | 16.877 → 9.244 |
+| 32K cold | 139.25 | **184.50** | **+32.50%** | 7.529 → 6.277 | 8.800 → 6.972 |
+| 32K warm | 151.93 | **195.90** | **+28.94%** | 0.310 → 0.040 | 1.475 → 0.720 |
+| 128K cold | 111.72 | **209.63** | **+87.64%** | 29.212 → 27.110 | 30.716 → 27.788 |
+| 128K warm | 122.42 | **227.83** | **+86.11%** | 1.820 → 0.043 | 3.187 → 0.785 |
+| 189,433 cold | 100.34 | **191.64** | **+90.99%** | 47.670 → 41.652 | 50.165 → 42.905 |
 
-A version-pinned Apple Silicon deployment preview for the full Qwen4-35B-A3B-oQ8e-mtp checkpoint. It uses the official oMLX 0.8.5 and Qwen Code 0.29.4 stack, with two narrow integrations for native MP4 handling and fixed-budget Agent recovery.
+**Cache reuse changes the wait.** On a cold 128K request, decoding improved 87.64% while total time fell 9.53%. On a warm 128K request, Splash reused 127,968 of 127,993 input tokens and finished in 0.785 s.
 
-[简体中文](README.zh-CN.md) · [Installation and rollback](docs/INSTALL.md) · [Public technical report](docs/TECHNICAL_REPORT.md) · [Measurements](benchmarks/summary.json)
+The table uses R1–R2 measurements. oMLX 0.8.6rc1 used RadixArk, Splash used Inco. The short oMLX sample includes startup overhead. The banner shows a separate R3 production window with 45 normal completions and two output-limit stops.
 
-## What the preview covers
+[**Scorecard ↗**](splash-r3/reports/Scorecard.zh-CN.pdf) · [Excel](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/Performance.xlsx) · [28-page whitepaper (Chinese)](splash-r3/reports/Whitepaper.zh-CN.pdf)
 
-- Native text, image and video requests with the original oQ8e checkpoint and BF16 vision tower. oMLX performs native video sampling with source timing. The release includes a patch for its two affected Python files.
-- A Qwen Code profile with 189,440 input tokens, a 16,384-token per-request output budget, `xhigh` and `preserve_thinking`. Qwen Code may compact earlier.
-- Bounded continuation on `finish_reason=length`, including after tools or context compaction. The client can pause a matching action with a new tool ID during the same recovery interaction and return an explicit instruction to verify state.
-- A private staging script, a loopback launcher and an opt-in native oMLX entry point. Native monitoring and cleanup of a production session are documented separately from the portable alpha launch sequence.
+### Concurrent throughput
 
-The only designated test machine is an Apple M5 Max with a 40-core GPU and 64 GB of unified memory. The older 27B setup was a fallback, with a different context and reasoning profile. There is no controlled Qwen3.8 versus Qwen4 throughput or quality claim.
+| Streams · tok/s | 1 | 2 | 4 | 6 | 8 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Short checks | 291.75 | 403.08 | 500.61 | 736.71 | 985.22 |
+| Shared 32K prefix | 230.41 | 384.50 | 554.84 | 719.12 | 838.61 |
+| 128K + short tasks | — | 321.89 | 594.29 | 515.00 | 825.73 |
 
-## Quick start
+Throughput includes the wait from first submission to last completion. With eight streams sharing a 32K prefix, total throughput reached **838.61 tok/s**, or 3.64× the single-stream result. Per-stream decode averaged 121.77 tok/s. Independent cold 128K and 32K requests decoded one at a time.
 
-Install the official versions and fetch the [pinned checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ8e-mtp/tree/29cb24835d3c523ee1a1ebc70e29a33d450f61c0) separately. Run `python3 tests/test_profile.py` to check the public configuration. Follow the [setup guide](docs/INSTALL.md) to stage private copies, inspect the checkpoint code opt-in, start the official Mac application with the private profile, and open the client. The GitHub package contains no weights, official binaries or credentials.
+## Dashboard
 
-## What the measurements establish
+The Chinese dashboard tracks active requests, queue time, generation speed, draft acceptance, Metal memory and SSD cache use. Click either R2 capture for the full-resolution image.
 
-The archived production baseline averaged **121.6 tok/s generation** before the local changes. Historical 128K generation (**103.5 tok/s**) and a separate 256K prefill run (**2,991 tok/s**) are archival measurements, with different workloads. The production endpoint uses a 189,440-token input limit. The patch contribution is functional. Native MP4 requests that received HTTP 400 on stock oMLX worked after the video patch. Fixed-budget continuation and tool replay protection passed targeted V4 regression. One real mixed Agent run accumulated **60.12 minutes** of CLI work, with **119/126** strictly valid file deliverables and **126/126** correct business results.
+| Two active requests | Request history |
+| :---: | :---: |
+| [![Concurrent requests](splash-r3/screens/01.png)](splash-r3/screens/01.png) | [![Service controls and logs](splash-r3/screens/05.png)](splash-r3/screens/03.png) |
+
+[Cold prefill](splash-r3/screens/02.png) · [Service controls and logs](splash-r3/screens/05.png) · [Memory and precision](splash-r3/screens/04.png) · [Narrow view](splash-r3/screens/06.png)
+
+## Installation
+
+### 1. Prepare the inputs
+
+Use an Apple Silicon Mac with macOS 26 or later, Xcode Command Line Tools, Python 3.12 and OpenCode Desktop installed in Applications. The reference machine ran macOS 27.3. Keep space for the **62.05 GB** model and up to **40 GiB** of persistent cache.
+
+Download the four inputs below or reuse matching local copies. Check [the file manifest](splash-r3/configs/inputs.json) before downloading. The setup script makes local links to the model files, so keep them in place.
+
+| Input | Required files |
+| --- | --- |
+| [Splash 1.9.1](https://github.com/incoai/splash/releases/tag/1.9.1) | `splash-1.9.1-arm64-macos26.tar.gz` |
+| [Qwen4 oQ8e-MTP](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ8e-mtp) | 13 weight shards, index, configuration and processors |
+| [Qwen tokenizer-compat](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat) | All five files in the pinned folder |
+| [Inco DFlash2](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe) | `config.json` + `model.safetensors` |
+
+### 2. Build the two launchers
+
+Use the local paths for your files. The pinned setup verifies the engine archive, tokenizer, configuration and draft hashes. For the main weight shards it checks filenames and sizes only.
+
+```sh
+git clone --branch splash-r3 --depth 1 \
+  https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent.git
+cd Qwen4-M5Max-Local-Agent/splash-r3
+python3.12 -B tests/check_release.py
+python3.12 prepare.py \
+  --archive "$HOME/Downloads/splash-1.9.1-arm64-macos26.tar.gz" \
+  --model "$HOME/Models/Qwen4-35B-A3B-oQ8e-mtp" \
+  --compat "$HOME/Models/Qwen4-35B-A3B/tokenizer-compat" \
+  --draft "$HOME/Models/Qwen4-35B-A3B-DFlash2"
+```
+
+The installer creates a separate directory and refuses to overwrite an existing public runtime. It leaves your current project and oMLX launcher in place. No service starts during setup.
+
+### 3. Launch and verify
+
+Quit OpenCode and stop other inference services. Ports 18193, 18194 and 8000 must be free. Start OpenCode with the first command. The second command opens the dashboard independently.
+
+```sh
+RUNTIME="$HOME/Library/Application Support/Qwen4 Splash R3 Public"
+open "$RUNTIME/Qwen4 R3 OpenCode.app"
+```
+
+```sh
+open "$HOME/Library/Application Support/Qwen4 Splash R3 Public/Qwen4 R3 Monitor.app"
+```
+
+1. In the **Agent-R3** project, check that XHigh is selected and review inherited tool permissions. Send a short message, then check the dashboard for a new request.
+2. Keep the inference service on loopback port `18193` and the dashboard on `18194`. The inference endpoint has no separate API key. Do not forward either port.
+3. Wait for tasks to finish and press **Command + Q**. If you started the engine from the dashboard, stop it there. To return to oMLX, wait until the Splash service has released its port, then open your original launcher.
 
 ## Known limits
 
-- Identical 170K immediate replay reached **99.9977%**. A cross-workload sample of eight reusable-prefix observations was **74.9982%**. Long-term reuse remains below the 99% goal.
-- A single request that combines images and video is rejected. The tested paths use each modality on its own.
-- New tool IDs are screened against recognizable receipts during the same continuation interaction. Different commands with the same effect, missing receipts, and cross-process replay with new IDs have no exactly-once guarantee. The launcher uses normal interactive approvals. Verify actual state before authorizing repeated effects.
-- The client has bounded recovery attempts. Arbitrarily complex Agent tasks can fail or require human intervention. The preview has no community rank claim.
+- **Context** — 205,824 total tokens, with 189,440 for input and 16,384 shared between reasoning and output. Only automatic compaction turns off thinking. For long documents, use `/longform` in batches and `/proofread` to check the result.
+- **Reliability** — The R2 one-hour run produced 721 samples. Peak Metal use was 48.81 GiB. Swap never rose above its initial reading. Splash reported 18 memory warnings.
+- **Scope** — The original machine passed desktop switch and rollback checks. The public installer was built in isolation and passed offline checks. A second machine has not been tested. R3 supports images. Native video is outside its scope.
 
-[License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+## Source and evidence
+
+[Runtime](splash-r3/runtime/) · [Configuration](splash-r3/configs/) · [Benchmarks](splash-r3/bench/) · [Verification guide](splash-r3/REPRODUCE.md) · [Report source](splash-r3/report/)
+
+[PDF](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/Whitepaper.zh-CN.pdf) · [Word](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/Report.zh-CN.docx) · [Scorecard](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/Scorecard.zh-CN.pdf) · [Excel](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/Performance.xlsx) · [Redacted evidence](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/Evidence.zip) · [SHA-256](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/download/splash-r3/SHA256SUMS.txt)
+
+## Legacy oMLX release
+
+The original **oMLX 0.8.5 + Qwen Code 0.29.4** preview and its installation instructions remain available. The performance table above used the later oMLX 0.8.6rc1 baseline.
+
+[v0.1.0-alpha](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/tag/v0.1.0-alpha) · [Original README](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/blob/v0.1.0-alpha/README.md) · [Install and roll back](docs/INSTALL.md) · [Original report](docs/TECHNICAL_REPORT.md)
+
+---
+
+[Apache-2.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)

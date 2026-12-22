@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="226" viewBox="0 0 1050 226" role="img" aria-labelledby="title">
+<title id="title">R3 生产窗口 · 47 次请求</title>
+<defs>
+  <linearGradient id="bg" x2="1" y2=".15"><stop stop-color="#08172f"/><stop offset="1" stop-color="#0d2640"/></linearGradient>
+  <linearGradient id="glow"><stop stop-color="#2380fe" stop-opacity="0"/><stop offset=".44" stop-color="#4290ff"/><stop offset="1" stop-color="#4df5ce"/></linearGradient>
+</defs>
+<rect width="1050" height="226" rx="16" fill="url(#bg)"/>
+<g transform="scale(1 .77)" stroke="url(#glow)" stroke-width="1.4" fill="none" opacity=".73">
+<path d="M470 40.0 C670 134.0 695 -57.0 836 29.0 S995 134.0 1070 11.0"/>
+<path d="M470 41.6 C670 129.5 695 -52.2 836 29.9 S995 129.2 1070 13.7"/>
+<path d="M470 43.2 C670 125.0 695 -47.4 836 30.7 S995 124.4 1070 16.4"/>
+<path d="M470 44.8 C670 120.6 695 -42.6 836 31.6 S995 119.6 1070 19.2"/>
+<path d="M470 46.4 C670 116.1 695 -37.8 836 32.5 S995 114.8 1070 21.9"/>
+<path d="M470 48.0 C670 111.6 695 -33.0 836 33.3 S995 110.0 1070 24.6"/>
+<path d="M470 49.6 C670 107.1 695 -28.2 836 34.2 S995 105.2 1070 27.3"/>
+<path d="M470 51.2 C670 102.6 695 -23.4 836 35.0 S995 100.4 1070 30.0"/>
+<path d="M470 52.8 C670 98.2 695 -18.6 836 35.9 S995 95.6 1070 32.8"/>
+<path d="M470 54.4 C670 93.7 695 -13.8 836 36.8 S995 90.8 1070 35.5"/>
+<path d="M470 56.0 C670 89.2 695 -9.0 836 37.6 S995 86.0 1070 38.2"/>
+<path d="M470 57.6 C670 84.7 695 -4.2 836 38.5 S995 81.2 1070 40.9"/>
+<path d="M470 59.2 C670 80.2 695 0.6 836 39.4 S995 76.4 1070 43.6"/>
+<path d="M470 60.8 C670 75.8 695 5.4 836 40.2 S995 71.6 1070 46.4"/>
+<path d="M470 62.4 C670 71.3 695 10.2 836 41.1 S995 66.8 1070 49.1"/>
+<path d="M470 64.0 C670 66.8 695 15.0 836 42.0 S995 62.0 1070 51.8"/>
+<path d="M470 65.6 C670 62.3 695 19.8 836 42.8 S995 57.2 1070 54.5"/>
+<path d="M470 67.2 C670 57.8 695 24.6 836 43.7 S995 52.4 1070 57.2"/>
+<path d="M470 68.8 C670 53.4 695 29.4 836 44.6 S995 47.6 1070 60.0"/>
+<path d="M470 70.4 C670 48.9 695 34.2 836 45.4 S995 42.8 1070 62.7"/>
+<path d="M470 72.0 C670 44.4 695 39.0 836 46.3 S995 38.0 1070 65.4"/>
+<path d="M470 73.6 C670 39.9 695 43.8 836 47.1 S995 33.2 1070 68.1"/>
+<path d="M470 75.2 C670 35.4 695 48.6 836 48.0 S995 28.4 1070 70.8"/>
+<path d="M470 76.8 C670 31.0 695 53.4 836 48.9 S995 23.6 1070 73.6"/>
+<path d="M470 78.4 C670 26.5 695 58.2 836 49.7 S995 18.8 1070 76.3"/>
+<path d="M470 80.0 C670 22.0 695 63.0 836 50.6 S995 14.0 1070 79.0"/>
+<path d="M470 81.6 C670 17.5 695 67.8 836 51.5 S995 9.2 1070 81.7"/>
+<path d="M470 83.2 C670 13.0 695 72.6 836 52.3 S995 4.4 1070 84.4"/>
+<path d="M470 84.8 C670 8.6 695 77.4 836 53.2 S995 -0.4 1070 87.2"/>
+<path d="M470 86.4 C670 4.1 695 82.2 836 54.1 S995 -5.2 1070 89.9"/>
+<path d="M470 88.0 C670 -0.4 695 87.0 836 54.9 S995 -10.0 1070 92.6"/>
+<path d="M470 89.6 C670 -4.9 695 91.8 836 55.8 S995 -14.8 1070 95.3"/>
+</g>
+<g font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif">
+<circle cx="41" cy="40" r="5.5" fill="#45e6cf"/>
+<text x="60" y="47" font-weight="bold" fill="#9bf7e3" font-size="21">R3 生产窗口 · 47 次请求</text>
+<path stroke="#2c455d" d="M338 95v92M698 95v92"/>
+<text x="35" y="143" font-size="58" font-weight="bold" fill="#fbfdff">97.32<tspan dx="10" font-size="23" fill="#7beedb">tok/s</tspan></text>
+<text x="37" y="184" font-size="21" fill="#bfcee0">解码中位数</text>
+<text x="380" y="143" font-size="58" font-weight="bold" fill="#fbfdff">142<tspan dx="10" font-size="23" fill="#7beedb">ms</tspan></text>
+<text x="382" y="184" font-size="21" fill="#bfcee0">首 Token 延迟中位数</text>
+<text x="740" y="143" font-size="58" font-weight="bold" fill="#fbfdff">82.12%<tspan dx="10" font-size="23" fill="#7beedb"></tspan></text>
+<text x="742" y="184" font-size="21" fill="#bfcee0">输入 Token 复用率</text>
+</g></svg>

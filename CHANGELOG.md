@@ -15,4 +15,4 @@
 - Private staging and an operator-controlled native oMLX launch sequence.
 - Sanitized technical evidence and a reproducible loopback recovery check.
 
-This release packages the verified V4 work as an experimental technical preview. See the [known limits](README.md#known-limits).
+This release packages the verified V4 work as an experimental technical preview. See the [known limits](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/blob/v0.1.0-alpha/README.md#known-limits).
