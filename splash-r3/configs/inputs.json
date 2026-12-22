@@ -1,0 +1,48 @@
+{
+  "cli": "splash-1.9.1-arm64-macos26",
+  "archive_sha256": "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94",
+  "unmodified": "935ada7a0167aeeb991f70ff027fe2e9ed1ecce94b9147cc6a2487a98d27528b",
+  "instrumented": "6863a95683080dfba8bccb71985d249350b04d007542ab874cc6e11d523bc9d7",
+  "files": {
+    "model": {
+      "config.json": "4c7777e8bf37ce6c362e5824b1216797c05d27f4f87d1853f00af4b4c13eee84",
+      "encoding_qwen4.py": "65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7",
+      "generation_config.json": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+      "model.safetensors.index.json": "d9edccb27171544f9cc1ece70daa31f683ce19b2cfea58f3c3d2b42529cf4c87",
+      "preprocessor_config.json": "87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b",
+      "processing_qwen4.py": "8dc71255f89c3011b1b5ff58fc273b924c758a7cc08b80655a319d41b582bef8",
+      "processor_config.json": "7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af",
+      "qwen4_detector.py": "c2d6667ed07497bda43030ad7e5b971d5248dd36a1e95f85fa2d80c8f42c3e05",
+      "tiktoken.model": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315",
+      "tokenization_qwen4.py": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18",
+      "tokenizer_config.json": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15",
+      "video_preprocessor_config.json": "c84e9c5e79d3d05b7cdd19362a03d9b41cc1cc1af4c41b7ddabe399c1628a85a"
+    },
+    "draft": {
+      "config.json": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+      "model.safetensors": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1"
+    },
+    "tokenizer-compat": {
+      "chat_template.jinja": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+      "merges.txt": "c816d8f77053cf52c4e3f7eca130460b3f6cc72c1eac31bb0251db38a86a75dd",
+      "tokenizer.json": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "tokenizer_config.json": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
+      "vocab.json": "af00aa80af1c7596b813f6f4123ffc70791aeafcf903f66dc5506cf8d93b7b42"
+    }
+  },
+  "shards": {
+    "model-00001-of-00013.safetensors": 5040126224,
+    "model-00002-of-00013.safetensors": 5040126250,
+    "model-00003-of-00013.safetensors": 5040126248,
+    "model-00004-of-00013.safetensors": 5040126282,
+    "model-00005-of-00013.safetensors": 5000371930,
+    "model-00006-of-00013.safetensors": 5234373171,
+    "model-00007-of-00013.safetensors": 5133835698,
+    "model-00008-of-00013.safetensors": 5133835728,
+    "model-00009-of-00013.safetensors": 5133835738,
+    "model-00010-of-00013.safetensors": 5133835738,
+    "model-00011-of-00013.safetensors": 5133835734,
+    "model-00012-of-00013.safetensors": 5133835738,
+    "model-00013-of-00013.safetensors": 855639134
+  }
+}

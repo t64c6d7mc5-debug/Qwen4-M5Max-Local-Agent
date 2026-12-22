@@ -25,6 +25,21 @@ Qwen4-35B-A3B and mlx-community/Qwen4-35B-A3B-oQ8e-mtp
 
 Node.js, Python, MLX, mlx-vlm, Transformers, Pillow, FFmpeg and other runtime
 components remain in their upstream distributions and use their own terms.
-This repository ships no upstream app, runtime, font, Node package, compiled
+The original preview ships no upstream app, runtime, font, Node package, compiled
 binary, model file or media fixture from a third party. The stage copies the
 user-installed runtimes locally with their original accompanying files.
+
+Splash R3 additions
+
+Splash 1.9.1, Inco AI and contributors, Apache-2.0
+  https://github.com/incoai/splash/tree/1.9.1
+  The telemetry patch adds request counters in server/dialects/openai.py
+  and changes the metadata line writer. Only patch context is included.
+  The user's upstream package retains its LICENSE and THIRD_PARTY_NOTICES.
+
+OpenCode Desktop, the Qwen4 tokenizer compatibility files, Inco DFlash2,
+the original oQ8e checkpoint, the optional workbook authoring tool and
+third-party runtimes are external inputs. No upstream program, model
+weight or standalone font is bundled. PDF files embed font subsets.
+The dashboard captures, synthetic inventory and generated writing samples
+are part of the project's test evidence.

@@ -1,0 +1,6 @@
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.zip binary
+*.png binary
+*.patch -text whitespace=-blank-at-eol

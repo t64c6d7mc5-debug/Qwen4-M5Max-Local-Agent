@@ -1,5 +1,15 @@
 # Qwen4 M5 Max 本地 Agent
 
+## Splash R3 · OpenCode Desktop
+
+[源码和安装说明](splash-r3/) · [下载发布版](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/tag/splash-r3) · [白皮书](splash-r3/reports/Whitepaper.zh-CN.pdf) · [一页成绩单](splash-r3/reports/Scorecard.zh-CN.pdf) · [数据与复核](splash-r3/REPRODUCE.md)
+
+本次发布包含 Splash 1.9.1 集成、DFlash2、中文监管后台、桌面入口、摘要与回滚逻辑、测试脚本和五项技术归档。M5 Max 64 GB 上的日常窗口含 47 次请求，解码中位数 **97.32 tok/s**。共享 32K 前缀的八路合计吞吐为 **838.61 tok/s**。
+
+公开安装脚本创建独立副本。模型、草稿、分词器、引擎和客户端请按说明从上游取得。下方保留原 oMLX 方案。
+
+## 旧版 oMLX 预览
+
 **实验性技术预览 · v0.1.0-alpha · 生产验收 PARTIAL**
 
 适用于 Apple Silicon 的高精度本地 Agent 部署与可靠性补丁。基于官方 oMLX 0.8.5、Qwen Code 0.29.4 和完整的 Qwen4-35B-A3B-oQ8e-mtp。实测设备为 M5 Max 40 核 GPU、64 GB 统一内存。

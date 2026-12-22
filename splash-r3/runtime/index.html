@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>千问4 · 性能监控</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--rail:#16191e;--panel:#1a1e25;--tint:#232832;--line:rgba(202,223,255,.095);--text:#edf1f6;--mute:#a4afc0;--faded:#909aad;--blue:#78b5ff;--green:#4addb6;--amber:#f9c77c;--red:#ff8b8b;--plum:#b6a0fa;--gap:16px;--rad:15px;--railw:196px;--pad:22px;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,select,input{color:inherit;font:inherit;font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--tint);padding:7px 12px;min-height:34px;max-width:100%}
+button,select,input[type=date]{cursor:pointer}
+input,select{min-width:0}
+input[type=date]{padding:5px 7px}
+button,a{transition:background .15s,color .15s,border-color .15s}
+button,a,summary{user-select:none;touch-action:manipulation}
+button:hover:not(:disabled),select:hover,.dl:hover{background:#313945;border-color:#424e5e}
+button:disabled,select:disabled{cursor:default;opacity:.48}
+button,a,.row,.tag,.label,.title,.sub,.key,.inline{display:flex;align-items:center;gap:7px}
+button,a{justify-content:center;white-space:nowrap;text-decoration:none;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;font-weight:650;letter-spacing:-.6px}
+h2{font-size:16px;font-weight:600;letter-spacing:-.15px}
+h3{font-size:14px;font-weight:550}
+small,.small,.sub,.note{font-size:12px;color:var(--mute)}
+.note,.faded{color:var(--faded)}
+.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.muted{color:var(--mute)}
+.green{color:var(--green)}.blue{color:var(--blue)}.plum{color:var(--plum)}.amber{color:var(--amber)}.red{color:var(--red)}
+.icon{display:inline-block;vertical-align:middle;width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.sub .icon,small .icon,.tag .icon{width:14px;height:14px}
+.ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.row,.title{justify-content:space-between;gap:12px}
+.title{flex-wrap:wrap}
+.wrap{flex-wrap:wrap}
+.flex{flex:1;min-width:0}
+.badgelight{display:inline-block;border-radius:50%;width:7px;height:7px;background:currentColor;flex:none}
+.tag{display:inline-flex;white-space:nowrap;line-height:1.2;border-radius:20px;font-size:12px;font-weight:500;letter-spacing:0;padding:5px 10px;gap:6px;background:#292f39;color:#c2ccd9}
+.tag.green{background:rgba(50,209,161,.12);color:#64e4bb}.tag.blue{background:#243751;color:#96c6ff}.tag.amber{background:#3e3529;color:var(--amber)}.tag.red{background:#40282f;color:var(--red)}
+.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;width:var(--railw);display:flex;flex-direction:column;padding:30px 15px 24px;background:var(--rail);border-right:1px solid var(--line);overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 37px}
+.brand b{font-weight:650;letter-spacing:.1px;font-size:18px}
+.brand small{display:block;color:#a7b6cb;letter-spacing:1px;font-weight:550;font-size:10px}
+.mark{width:39px;height:39px;flex:none}
+.navlabel{font-size:11px;font-weight:550;color:var(--faded);padding:0 13px;margin:0 0 9px}
+nav{display:grid;gap:5px}
+nav a{justify-content:flex-start;padding:11px 14px;gap:12px;font-weight:500;line-height:19px;font-size:14px;color:#b7c0ce;border-radius:9px}
+nav a .icon{width:18px;height:18px}
+nav a:hover{background:var(--tint)}
+nav a[aria-current=page]{background:#23364e;color:#92c6ff}
+.sideend{margin-top:auto;padding:28px 10px 0}
+#sideStats{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+#sideStats .row{font-size:12px;gap:3px}
+#sideStats .meter{margin:8px 0 6px;height:4px;background:#333a43}
+#sideStats small{font-size:11px}
+.sideend .sub{font-size:12px;margin-top:5px}
+.sideend .inline{font-size:13px;font-weight:550}
+main{margin-left:var(--railw)}
+.container{max-width:1740px;margin:auto;padding:26px clamp(20px,2.7vw,48px) 32px}
+.header{margin:0 0 23px;flex-wrap:wrap;position:relative}
+.headleft .row{justify-content:flex-start;gap:12px}
+.headleft .sub{margin-top:4px;flex-wrap:wrap;gap:6px;overflow-wrap:anywhere}
+.headleft .sub .sep{color:#626c7e;margin:0 1px}
+.actions{position:relative;gap:9px}
+#refresh{padding:7px 9px}#refresh .icon{width:15px;height:15px}
+#time{margin-right:6px;white-space:nowrap;font-size:12px}
+#exportBox{position:absolute;top:calc(100% + 7px);right:0;border:1px solid #404755;box-shadow:0 12px 32px #0008;background:#20252f;padding:5px;border-radius:11px;z-index:6;min-width:195px}
+.dl{padding:10px;justify-content:flex-start;border-radius:7px;font-size:13px}
+.toolbar{margin:0 0 var(--gap);gap:10px;flex-wrap:wrap}
+.tabs{display:inline-flex;align-items:stretch;gap:3px;padding:3px;border-radius:10px;background:#1b2027;border:1px solid var(--line)}
+.tabs button{border:0;min-height:28px;padding:5px 16px;line-height:1.4;border-radius:7px;background:transparent;color:var(--mute);font-weight:500}
+.tabs button:hover:not(:disabled){background:#2a303b}
+.tabs button[aria-pressed=true]{box-shadow:0 1px 4px #0004,inset 0 0 0 1px #ffffff09;background:#394353;color:white}
+.smalltabs{padding:2px;border-radius:8px;background:#13171d}
+.smalltabs button{font-size:12px;min-height:24px;padding:4px 11px;border-radius:6px}
+.smalltabs button[aria-pressed=true]{background:#323b49}
+.filters{gap:8px;flex-wrap:wrap}
+.filters select,.filters input{background-color:#1b2028;min-height:34px;font-size:12px}
+#model{max-width:242px}
+#customDates{gap:6px;max-width:100%;flex-wrap:wrap}
+.grid{display:grid;gap:var(--gap);min-width:0}
+.page{grid-template-columns:minmax(0,1fr);scroll-margin-top:100vh}
+#shortTable{min-width:0}
+.cols{grid-template-columns:minmax(0,1.85fr) minmax(350px,1fr)}
+.half{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:var(--pad);box-shadow:0 2px 4px #00000010}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:20px 0;margin-bottom:var(--gap)}
+.stat{min-width:0;padding:0 clamp(14px,1.45vw,29px);position:relative}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat .key{font-size:13px;color:#bec9d8;gap:6px}
+.stat .icon{height:16px;width:16px}
+.stat .value{display:flex;align-items:baseline;gap:5px;white-space:nowrap;font-weight:610;line-height:1.35;font-size:clamp(21px,1.78vw,31px);margin:7px 0 4px;letter-spacing:-.8px}
+.stat .value .unit{letter-spacing:0;font-size:12px}
+.stat .note{font-size:11.5px}
+span.na{font-size:12px;font-weight:400;color:var(--faded);letter-spacing:0}
+.value span.na{font-size:15px;line-height:1;margin:auto 0}
+.stat .value{min-height:1.35em}
+.unit{font-weight:450;letter-spacing:0;font-size:12px;color:var(--mute);margin-left:3px}
+.live{display:flex;flex-direction:column;min-height:322px}
+.live .headline{margin:12px 0 4px;align-items:baseline;gap:14px;flex-wrap:wrap}
+.headline .value{font-size:29px;font-weight:610;line-height:1.1;letter-spacing:-.7px;min-height:33px;display:flex;align-items:baseline;gap:6px}
+.headline .na{margin:auto 0}
+.chart{position:relative;margin:4px 0 8px;flex:1;min-height:148px;touch-action:pan-y}
+#plot{position:absolute;inset:0}
+#plot svg{display:block;width:100%;height:100%;overflow:visible}
+#plot text{font-family:inherit;font-size:11px;fill:#96a3b6}
+#rule{position:absolute;pointer-events:none;border-left:1px dashed #9daab9;top:8px;bottom:24px}
+#tip{position:absolute;pointer-events:none;z-index:3;padding:7px 11px;background:#0e1218f5;border-radius:8px;border:1px solid #475367;box-shadow:0 2px 6px #0004;top:9px;line-height:1.8;font-size:12px}
+.summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;border-top:1px solid var(--line);padding-top:14px}
+.summary .key{font-size:12px;color:var(--mute);gap:5px}
+.summary b{font-size:13px;font-weight:550;color:var(--text)}
+.summary .key span.na{font-size:12px}
+.indicator{font-size:11px;display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-weight:450}
+.indicator .badgelight{width:6px;height:6px}
+#draftPanel{display:flex;flex-direction:column}
+#ringStats{display:grid;grid-template-columns:125px minmax(0,1fr);gap:20px;align-items:center;flex:1;margin:14px 0 12px}
+.dial{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial b{font-size:23px;letter-spacing:-.7px;font-weight:600}
+.dial small{font-size:11px}
+.fields{display:flex;flex-direction:column;min-width:0}
+.field{display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:12px 0;color:#acb7c7;font-size:13px}
+.field+.field{border-top:1px solid var(--line)}
+.field>span:first-child{flex:none}
+.field>strong{color:var(--text);font-weight:520;overflow-wrap:anywhere;text-align:right}
+.compact .field{padding:9px 0;font-size:12px}
+.draftfoot{border-top:1px solid var(--line);padding-top:12px}
+.draftfoot .field{padding:0 0 5px;font-size:12px;border:0}
+.draftfoot .field:last-child{padding-bottom:0}
+.draftfoot .field strong{font-size:12px}
+.heat .title{margin-bottom:16px}
+#heatTotals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+#heatTotals>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px}
+#heatTotals strong{font-size:16px;font-weight:550}
+#heatTotals small{white-space:nowrap;font-size:12px}
+.legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute)}
+.legend i{display:block;width:14px;height:12px;border-radius:3px}
+.scroller{overflow:auto;scrollbar-width:thin;scrollbar-color:#485261 transparent}
+.heatwrap{max-height:248px;margin-top:12px}
+#heatGrid{display:grid;grid-template-columns:94px repeat(24,minmax(21px,1fr));gap:4px;width:100%;min-width:730px;align-items:center}
+#heatGrid .hour,#heatGrid .date{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+#heatGrid .hour{text-align:center;background:var(--panel);position:sticky;top:0;z-index:1;padding:0 0 3px}
+#heatGrid .date{position:sticky;left:0;background:var(--panel);font-size:12px;z-index:1}
+#heatGrid .hour:first-child{text-align:left;z-index:2;left:0}
+#heatGrid .sq{height:21px;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff04;display:block}
+.sq[data-label]:hover,.sq:focus-visible{outline:1px solid var(--text);outline-offset:1px}
+#heatHint{min-height:18px;margin-top:8px;font-size:12px}
+.empty{padding:30px 8px;color:var(--mute);text-align:center;font-size:13px}
+.centerempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.centerempty span{background:var(--panel);padding:5px 12px;border-radius:8px;color:var(--mute);font-size:12px}
+.nopad{padding:0;overflow:hidden}
+.nopad .title{padding:17px var(--pad)}
+.nopad .note{padding:13px var(--pad);border-top:1px solid var(--line)}
+.link{background:none;border:none;color:var(--blue);font-size:13px;min-height:22px;padding:3px 0}
+.link .icon{height:14px;width:14px}
+.link:hover{color:#bfdfff}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;text-align:right}
+th,td{padding:12px 13px}
+th{position:sticky;top:0;color:var(--mute);font-weight:500;font-size:12px;background:#20252d;z-index:1}
+td{border-top:1px solid var(--line)}
+th:first-child,td:first-child{padding-left:var(--pad);text-align:left}
+th:last-child,td:last-child{padding-right:var(--pad)}
+td .tag{font-size:11px;padding:4px 8px}
+td .unit{font-size:11px}
+td .link{color:#a2caff;font-size:12px;margin-left:auto;display:inline-flex}
+tr:hover td{background:#202630}
+.tablewrap{max-height:62vh}
+.kvlist{margin:11px 0 0}
+.part{padding:16px 0 4px}
+.part .row{align-items:baseline;font-size:13px}
+.part .row strong{font-size:17px;font-weight:550}
+.meter{height:7px;border-radius:8px;background:#2c333e;overflow:hidden;margin:11px 0 6px}
+.meter span{display:block;height:100%;border-radius:inherit}
+.controlgroup{display:flex;flex-direction:column;gap:13px}
+.controlgroup button{flex:1}
+.controlgroup .note{margin-top:auto}
+button.primary{background:#307cdb;color:white;border-color:#4b91ee}
+button.primary:not(:disabled):hover{background:#3a89eb;border-color:#6da9f4}
+button.danger{color:#ffaaaa;background:#382930;border-color:#62383f}
+button.danger:not(:disabled):hover{background:#512c34;border-color:#90474f}
+#logs{border-top:1px solid var(--line);padding:17px var(--pad);margin:0;font:12px/1.9 var(--mono);color:#c2cdda;background:#11151c;height:290px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+.warning{background:#392d20;color:#ffdaa1;border:1px solid #654c2e;padding:12px 15px;border-radius:10px;font-size:13px;margin:0 0 16px}
+#foot{margin-top:17px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--faded);font-size:12px}
+#foot .icon{width:14px;height:14px}
+dialog{width:min(480px,calc(100% - 32px));max-height:90vh;background:var(--panel);color:inherit;border:1px solid #3d4653;border-radius:18px;padding:24px;box-shadow:0 24px 90px #0008}
+dialog::backdrop{background:rgba(5,8,14,.68);backdrop-filter:blur(4px)}
+dialog h2{font-size:18px}
+dialog p{color:#c1cad8;margin:15px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+dialog .buttons{margin-top:22px;display:flex;justify-content:flex-end;gap:10px}
+dialog button{min-width:80px}
+#detailBody{padding-top:10px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#273342;color:#f6f9ff;border:1px solid #52627a;border-radius:13px;box-shadow:0 8px 36px #0006;z-index:9;max-width:min(600px,90vw);padding:12px 19px;text-align:center;overflow-wrap:anywhere}
+@media(min-width:1610px){:root{--railw:212px;--gap:20px;--pad:24px}.live{min-height:355px}.stat .note{font-size:12px}#ringStats{grid-template-columns:145px 1fr;gap:32px}}
+@media(max-width:1320px){:root{--railw:168px;--pad:18px;--gap:14px}.sidebar{padding-left:10px;padding-right:10px}.container{padding:22px}.stat{padding:0 14px}.stat .key{font-size:12px}.stat .note{font-size:11px}.stat .icon{width:14px}.stats{padding:17px 0}#ringStats{grid-template-columns:112px minmax(0,1fr);gap:14px}.cols{grid-template-columns:minmax(0,1.7fr) minmax(325px,1fr)}.smalltabs button{padding:3px 7px}.dial b{font-size:21px}}
+@media(max-width:1150px){:root{--railw:76px}.navlabel,.brand>div,.sideend,nav a span{display:none}.sidebar{padding:22px 10px}.brand,nav a{justify-content:center}.brand{padding:0 0 28px}nav a{padding:14px 0}.container{padding:19px}.stat{padding:0 11px}.stat .icon{display:none}.stat .value{font-size:21px}.smalltabs button{padding:3px 7px}}
+@media(max-width:980px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.stat:nth-child(4){border-left:none}.stat{padding:0 19px}.stat .icon{display:block}.cols,.half{grid-template-columns:1fr}#heatTotals{grid-template-columns:repeat(3,minmax(0,1fr))}#ringStats{grid-template-columns:130px 1fr;gap:22px}.draftfoot .field{font-size:13px}.live{min-height:330px}.header{margin-bottom:16px}.filters{gap:6px}#time{display:none}}
+@media(max-width:720px){:root{--railw:0px;--pad:16px;--gap:12px}.sidebar{position:sticky;inset:0 0 auto 0;width:100%;padding:9px 12px;background:#16191ef5;backdrop-filter:blur(16px);display:flex;align-items:center;flex-direction:row;gap:10px;overflow:visible}.brand{padding:0}.mark{width:32px;height:32px}nav{flex:1;grid-template-columns:repeat(4,1fr);display:grid;gap:1px}nav a{padding:9px 2px;font-size:13px}nav a .icon{display:none}nav a span{display:block}.container{padding:15px 12px}h1{font-size:21px}.actions{gap:6px}.actions button{font-size:12px;padding:6px 9px}.header{gap:8px}.headleft .sub{max-width:54vw;font-size:11px}.header .row{gap:6px}.brand{margin-right:3px}.tabs button{padding:4px 10px}#model{max-width:46vw}.smalltabs button{padding:4px 7px}.stat .value{font-size:20px}.stat{padding:0 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(odd){border:0}.stat:nth-child(even){border-left:1px solid var(--line)}.stat .icon{display:block}.summary{display:grid;grid-template-columns:1fr 1fr}.live{min-height:350px}#heatTotals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ringStats{grid-template-columns:108px 1fr;gap:15px}.heat .title{gap:8px}.controlgroup .inline,.controlgroup .row{flex-wrap:wrap}.headline .value{font-size:25px}.live .headline{gap:8px}.dial b{font-size:20px}.field{gap:10px}.compact .field{font-size:12px}.legend i{width:12px}.smalltabs{align-self:flex-start}}
+@media(max-width:400px){.brand{display:none}.actions #refresh{display:none}.headleft .sub{max-width:60vw}.stat .icon{display:none}.stat{padding:0 11px}#customDates input{max-width:126px}.stat .value{font-size:19px}.summary{display:flex}.filters{gap:4px}}
+@media(max-width:720px){
+ .filters{min-width:0}
+ #liveStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #liveStats .key{flex-wrap:wrap}
+ #heatGrid{grid-template-columns:80px repeat(24,minmax(20px,1fr));min-width:656px}
+ .heatwrap,.tablewrap,.nopad .scroller{overscroll-behavior-x:contain}
+ .page .scroller{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand" aria-label="千问4 性能监控">
+    <svg viewBox="0 0 44 44" class="mark" aria-hidden="true">
+      <defs><linearGradient id="wave" x1="8" y1="13" x2="35" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#6beddf"/><stop offset=".55" stop-color="#66bafe"/><stop offset="1" stop-color="#9c92ff"/></linearGradient></defs>
+      <rect x="1" y="1" width="42" height="42" rx="13" stroke="#465d77" fill="#203147"/>
+      <g fill="none" stroke="url(#wave)" stroke-linecap="round" stroke-width="3.8" transform="translate(4) skewX(-10)"><path d="M10 21v5M16 15v15M22 10v24M28 17v12M34 20v4"/></g>
+    </svg>
+    <div><b>千问 4</b><small>SPLASH R2</small></div>
+  </div>
+  <div class="navlabel">性能监控</div>
+  <nav aria-label="主导航">
+    <a href="#overview" title="服务概览" aria-label="服务概览" aria-current="page"><i data-icon="overview"></i><span>服务概览</span></a>
+    <a href="#requests" title="请求明细" aria-label="请求明细"><i data-icon="list"></i><span>请求明细</span></a>
+    <a href="#resources" title="资源与精度" aria-label="资源与精度"><i data-icon="chip"></i><span>资源与精度</span></a>
+    <a href="#manage" title="服务管理" aria-label="服务管理"><i data-icon="controls"></i><span>服务管理</span></a>
+  </nav>
+  <div class="sideend">
+    <div id="sideStats"></div>
+    <div class="inline"><i data-icon="shield"></i>本机监控</div>
+    <div class="sub">仅回环地址访问</div>
+    <div class="sub">保留 <span id="retention">—</span> 天统计</div>
+  </div>
+</aside>
+<main><div class="container">
+  <header class="row header">
+    <div class="headleft">
+      <div class="row"><h1 id="pageTitle">服务概览</h1><div id="state" aria-live="polite"></div></div>
+      <div class="sub" id="subhead">正在读取本机服务状态…</div>
+    </div>
+    <div class="inline actions">
+      <span class="note" id="time"></span>
+      <button id="refresh" aria-label="立即刷新" title="立即刷新"><i data-icon="refresh"></i></button>
+      <button id="export" aria-controls="exportBox" aria-expanded="false" disabled><i data-icon="download"></i>导出<i data-icon="down"></i></button>
+      <div id="exportBox" hidden><a class="dl" id="csv" download><i data-icon="list"></i>请求统计 · CSV</a><a class="dl" id="json" download><i data-icon="file"></i>性能报告 · JSON</a></div>
+    </div>
+  </header>
+  <div class="warning" id="warn" role="alert" hidden></div>
+  <section class="row toolbar" aria-label="统计条件" id="toolbar">
+    <div class="tabs" aria-label="统计范围">
+      <button data-scope="session" title="当前引擎进程的请求">会话统计</button>
+      <button data-scope="all" title="全部保留记录">累计统计</button>
+    </div>
+    <div class="inline filters">
+      <select id="model" aria-label="按模型筛选"><option value="">全部模型</option></select>
+      <select id="range" aria-label="日期范围">
+        <option value="all">全部日期</option><option value="1">今天</option><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="custom">自选日期</option>
+      </select>
+      <div class="inline" id="customDates" hidden><input type="date" id="start" aria-label="开始日期"><small>至</small><input type="date" id="end" aria-label="结束日期"><button id="pickDates">应用</button></div>
+    </div>
+  </section>
+  <div id="stats" class="panel stats"></div>
+  <section id="overview" class="grid page" aria-label="服务概览">
+    <div class="grid cols">
+      <article class="panel live">
+        <div class="title"><h2 class="inline">实时性能 <span class="indicator" id="liveTag"></span></h2>
+          <select id="chartKey" aria-label="选择实时趋势">
+            <option value="tps">生成速度</option><option value="prefill_tps">预填充速度</option><option value="concurrent_tps">并发总吞吐</option><option value="single_tps">单路速度</option><option value="ttft_ms">首 Token 延迟</option><option value="first_text_ms">首正文延迟</option><option value="duration_ms">完整耗时</option><option value="active">活跃请求</option><option value="queued">排队请求</option><option value="metal">Metal 占用</option>
+          </select>
+        </div>
+        <div class="row headline" id="headline"></div>
+        <div class="chart" id="chart" aria-label="最近 180 次性能采样" tabindex="0">
+          <div id="plot"></div><div id="rule" hidden></div><div id="tip" hidden></div>
+        </div>
+        <div class="summary" id="liveStats"></div>
+      </article>
+      <article class="panel" id="draftPanel">
+        <div class="title"><h2 class="inline"><i data-icon="bolt" class="green"></i>DFlash2 投机解码</h2><span id="draftState"></span></div>
+        <div id="ringStats"></div>
+        <div id="draftInfo" class="draftfoot"></div>
+      </article>
+    </div>
+    <article class="panel heat">
+      <div class="title"><h2>Token 使用热力图</h2><div class="inline" style="gap:14px"><small id="heatRange"></small><div class="legend" id="legend"></div></div></div>
+      <div id="heatTotals"></div>
+      <div class="scroller heatwrap"><div id="heatGrid"></div></div>
+      <div id="heatHint" class="note"></div>
+    </article>
+    <div id="shortTable"></div>
+  </section>
+  <section id="requests" class="grid page" aria-label="请求明细" hidden>
+    <article class="panel nopad" id="lanesCard">
+      <div class="title"><h2>实时请求</h2><a class="link" href="#manage">并发设置<i data-icon="next"></i></a></div>
+      <div class="summary" style="padding:0 var(--pad) 14px;border-top:none" id="laneStats"></div>
+      <div id="lanes" class="scroller"></div>
+      <div class="note">处理进度为已处理提示词与总输入。速度基于相邻采样，首个采样或请求过短时可能暂不可用。</div>
+    </article>
+    <article class="panel nopad">
+      <div class="title"><h2>最近请求</h2><small>按所选范围，最近 50 条</small></div>
+      <div class="scroller tablewrap" id="recent"></div>
+      <div class="note">选择明细查看思考与正文 Token、首正文延迟、排队和完整耗时。仅记录指标。</div>
+    </article>
+    <div class="grid half">
+      <article class="panel"><h2>请求结果</h2><div id="outcomes" class="fields kvlist"></div></article>
+      <article class="panel"><h2>输出分布</h2><div id="outputs" class="fields kvlist"></div></article>
+    </div>
+  </section>
+  <section id="resources" class="grid page" aria-label="资源与精度" hidden>
+    <div class="grid half">
+      <article class="panel"><div class="title"><h2 class="inline"><i data-icon="chip" class="blue"></i>统一内存</h2><div id="pressure"></div></div><div id="system"></div></article>
+      <article class="panel"><div class="title"><h2 class="inline"><i data-icon="layers" class="green"></i>专家与缓存</h2><div id="streaming"></div></div><div id="storage"></div></article>
+      <article class="panel"><h2>模型与运行精度</h2><div id="precision" class="fields kvlist"></div></article>
+      <article class="panel"><h2>上下文与吞吐</h2><div id="capacity"></div></article>
+    </div>
+    <article class="panel"><div class="title"><h2>生效参数</h2><small>来自运行实例</small></div><div class="fields kvlist" id="params"></div></article>
+  </section>
+  <section id="manage" class="grid page" aria-label="服务管理" hidden>
+    <div class="grid half">
+      <article class="panel controlgroup">
+        <div class="title"><h2>推理服务</h2><div id="manageStatus"></div></div>
+        <div class="inline wrap" id="controlActive"></div>
+        <div class="inline"><button data-action="start" class="primary">启动服务</button><button data-action="restart">平滑重启</button><button data-action="stop">停止服务</button></div>
+        <div class="note">管理本机 Splash 实例。停止前请确认请求已结束。</div>
+      </article>
+      <article class="panel controlgroup">
+        <div class="title"><h2>模型管理</h2><div id="loadStatus"></div></div>
+        <div class="mono" id="loadedName"></div>
+        <div class="inline"><button data-action="load">加载模型</button><button data-action="unload">卸载模型</button></div>
+        <a href="#resources" class="link" style="align-self:flex-start">查看生效参数<i data-icon="next"></i></a>
+      </article>
+      <article class="panel controlgroup">
+        <h2>并发上限</h2><div class="inline wrap" id="configLimits"></div>
+        <div class="inline"><select id="limit" aria-label="并发上限"></select><button data-action="concurrency">应用并发设置</button></div>
+        <p class="note">运行中更改需要平滑重启。有活跃或排队请求时禁止调整。提高并发可能增加内存占用。</p>
+      </article>
+      <article class="panel controlgroup">
+        <h2>数据管理</h2><div id="retained" class="inline wrap"></div>
+        <div class="inline"><button data-action="clear_cache" class="danger">清理缓存</button><button data-action="reset_stats" class="danger">重置统计</button></div>
+        <p class="note">两项操作均需二次确认。重置前建议先导出统计。</p>
+      </article>
+    </div>
+    <article class="panel nopad">
+      <div class="title"><h2 class="inline"><i data-icon="terminal"></i>运行日志</h2><button id="logsSwitch">暂停滚动</button></div>
+      <pre id="logs" class="scroller" tabindex="0">正在获取日志…</pre>
+      <div class="note">本地引擎事件，不包含提示词或模型输出。日志显示原始时间和引擎消息。</div>
+    </article>
+  </section>
+  <footer id="foot"><div class="inline"><i data-icon="shield"></i>本地存储 · 不记录提示词与模型正文</div><button id="notes" class="link"><i data-icon="info"></i>指标说明</button></footer>
+</div></main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="title"><h2 id="detailTitle"></h2><button id="detailClose" aria-label="关闭"><i data-icon="close"></i></button></div><div id="detailBody"></div></dialog>
+<dialog id="confirmBox" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2><p id="confirmMsg"></p><div class="inline wrap" id="confirmStatus"></div>
+  <div class="buttons"><button id="dismiss" autofocus>取消</button><button id="proceed" class="primary">确认</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id), $$=q=>Array.from(document.querySelectorAll(q));
+const shapes={
+ overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
+ controls:'M4 5h3m5 0h8M4 12h10m5 0h1M4 19h3m5 0h8M7 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M14 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M7 19a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+ chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ shield:'M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM8.5 12 11 14.5 16 9',
+ refresh:'M20 4v5h-5M4 20v-5h5M20 9A8.5 8.5 0 0 0 5 7M4 15a8.5 8.5 0 0 0 15 2',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',down:'M6 9l6 6 6-6',next:'m9 5 7 7-7 7',
+ close:'M6 6l12 12M6 18 18 6',info:'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M12 11v5m0-9v.4',
+ bolt:'M14 2 4 14h7l-1 8L20 10h-7z', layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ file:'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h4',terminal:'M3 5h18v14H3zM7 9l3 3-3 3m5 0h5',
+ input:'M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
+ disk:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 6v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+ percent:'M5 19 19 5M4 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ speed:'M3 18a10 10 0 1 1 18 0zM12 14l5-6M6 13h1M10 8l.5 1',
+ trend:'M2 17l6-6 5 4 9-10m-6 0h6v6',
+ clock:'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M12 6v6l4 2',
+ check:'M4 12l5 5L20 6'
+};
+function icon(name,color=''){return `<svg class="icon ${color}" aria-hidden="true" viewBox="0 0 24 24"><path d="${shapes[name]}"/></svg>`}
+$$('i[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon,n.className));
+const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const numeric=x=>typeof x==='number'&&Number.isFinite(x), blank=x=>x==null||x===''||x==='暂不可用';
+const na='<span class="na">暂不可用</span>';
+const word=x=>blank(x)?na:esc(x);
+const cache=new Map();
+function html(id,markup){
+ if(cache.get(id)===markup)return false;
+ $(id).innerHTML=markup;cache.set(id,markup);return true
+}
+const fmt=(v,d=0)=>numeric(v)?v.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d}):na;
+function grouped(v){return numeric(v)&&Math.abs(v)>=1e7?`<span title="${fmt(v)}">${fmt(v/1e6,2)} M</span>`:fmt(v)}
+function pct(v){return !numeric(v)?na:v===100||v===0?v+'%':v>99.99&&v<100?'&gt;99.99%':v>0&&v<.01?'&lt;0.01%':fmt(v,2)+'%'}
+function elapsed(v){return !numeric(v)?na:v>=1000?fmt(v/1000,2)+' s':fmt(v,v>0&&v<1?2:v<10?1:0)+' ms'}
+function size(v){
+ if(!numeric(v))return na;
+ const a=Math.abs(v),s=a>=2**30?30:a>=2**20?20:a>=1024?10:0;
+ return fmt(v/2**s,s===30?2:s===0?0:1)+' '+({30:'GiB',20:'MiB',10:'KiB',0:'B'}[s])
+}
+const signedSize=v=>numeric(v)&&v>0?'+'+size(v):size(v);
+const rate=v=>numeric(v)?fmt(v,1)+'<span class="unit">tok/s</span>':na;
+const pad=n=>String(n).padStart(2,'0');
+const localDate=t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+const day=ts=>numeric(ts)?localDate(new Date(ts*1000)):na;
+const clock=ts=>numeric(ts)?new Date(ts*1000).toLocaleTimeString('en-GB',{hour12:false}):na;
+const badge=(name,kind='',dot=false)=>`<span class="tag ${kind}">${dot?'<i class="badgelight"></i>':''}${word(name)}</span>`;
+const field=(k,v)=>`<div class="field"><span>${esc(k)}</span><strong>${v}</strong></div>`;
+const fields=rows=>rows.map(([k,v])=>field(k,v)).join('');
+const inline=(k,v)=>`<span class="key">${esc(k)} <b>${v}</b></span>`;
+const highlight=(k,v)=>`<div><small>${esc(k)}</small><strong>${v}</strong></div>`;
+const fraction=(x,y)=>numeric(x)&&numeric(y)&&y>0?x/y*100:null;
+const meter=(p,c='--blue')=>numeric(p)?`<div class="meter"><span style="width:${Math.max(0,Math.min(100,p))}%;background:var(${c})"></span></div>`:'';
+const part=(k,v,p,c)=>`<div class="part"><div class="row"><span class="muted">${esc(k)}</span><strong>${v}</strong></div>${meter(p,c)}</div>`;
+const stat=(title,val,caption,symbol,color)=>`<div class="stat"><div class="key">${icon(symbol,color)}${title}</div><div class="value">${val}</div><div class="note">${caption}</div></div>`;
+const unit=(v,u)=>numeric(v)?`<span class="unit">${esc(u)}</span>`:'';
+const list=v=>Array.isArray(v)?v:[];
+const pages={overview:'服务概览',requests:'请求明细',resources:'资源与精度',manage:'服务管理'};
+let data=null, page='overview',scope='session',first=true,unsafe=true,pending=false,loading=false,again=false,seq=0,toastTimer,detailRows=[],paused=false;
+let selectedModel='',range='all',dates={};
+function notify(msg,ms=5000){
+ clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').hidden=false;
+ toastTimer=setTimeout(()=>$('toast').hidden=true,ms)
+}
+function query(){
+ const p=new URLSearchParams({scope});
+ if(selectedModel)p.set('model',selectedModel);
+ if(range==='custom'){
+   if(dates.start)p.set('start',dates.start);
+   if(dates.end)p.set('end',dates.end);
+ }else if(range!=='all'){
+   const now=new Date();p.set('end',localDate(now));now.setDate(now.getDate()+1-Number(range));p.set('start',localDate(now))
+ }
+ return '?'+p.toString()
+}
+function refreshFilters(){seq++; $('export').disabled=true;pull()}
+function showFilters(){
+ $$('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scope===scope));
+ const q=query();
+ $('csv').href='/api/export.csv'+q;$('json').href='/api/report.json'+q;
+ if(!data)return;
+ const models=list(data.models).filter(m=>typeof m==='string');
+ if(selectedModel&&!models.includes(selectedModel))models.push(selectedModel);
+ if(html('model','<option value="">全部模型</option>'+models.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')))$('model').value=selectedModel
+}
+function route(){
+ const name=location.hash.slice(1);
+ page=Object.hasOwn(pages,name)?name:'overview';
+ $('pageTitle').textContent=pages[page];document.title=pages[page]+' · 千问4 性能监控';
+ for(const a of $$('nav a'))if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ for(const el of $$('.page'))el.hidden=el.id!==page;
+ $('toolbar').hidden=$('stats').hidden=!['overview','requests'].includes(page);
+ $('exportBox').hidden=true;$('export').setAttribute('aria-expanded','false');
+ if(data)render();window.scrollTo(0,0);
+ if(page==='manage'&&data)logs()
+}
+function render(){
+ const s=data;
+ const state=badge(s.service,s.online?(s.loaded?'green':'amber'):'',true);
+ html('state',state);html('manageStatus',state);
+ const modelName=(s.loaded?'':'配置模型  ')+(!blank(s.model)?s.model:(list(s.models)[0]||'暂不可用'));
+ const startTime=numeric(s.session_start)&&s.online?`<span class="sep">·</span> 启动于 ${day(s.session_start)===localDate(new Date())?'':day(s.session_start)} ${clock(s.session_start)}`:'';
+ html('subhead',`<span>${esc(modelName)}</span>${startTime}`);
+ html('time',`${clock(s.timestamp)} 更新`);
+ $('retention').textContent=numeric(s.retention_days)?String(s.retention_days):'—';
+ const p=fraction(s.memory_used,s.memory_total);
+ html('sideStats',`<div class="row"><span class="muted">统一内存</span><span>${numeric(p)?fmt(p)+'%':na}</span></div>${meter(p,s.pressure==='正常'?'--blue':'--amber')}<small>${size(s.memory_used)} / ${size(s.memory_total)}</small>`);
+ showFilters();
+ if(page==='overview'){
+   html('stats',[
+    stat('输入 Token',grouped(s.input),'未缓存 '+grouped(s.uncached),'input','blue'),
+    stat('已缓存 Token',grouped(s.cached),'实际复用的输入','disk','plum'),
+    stat('缓存命中率',pct(s.cache_rate),'请求命中 '+pct(s.request_hit_rate),'percent','green'),
+    stat('预填充速度',fmt(s.prefill_tps,1)+unit(s.prefill_tps,'tok/s'),'不含已缓存部分','speed','blue'),
+    stat('生成速度',fmt(s.avg_tps,1)+unit(s.avg_tps,'tok/s'),'峰值 '+rate(s.peak_tps),'trend','green'),
+    stat('请求总数',grouped(s.requests),'成功率 '+pct(s.success_rate),'layers','plum')
+   ].join(''));
+   drawChart();draft(s);heat(s);recent(s,true);
+ }else if(page==='requests'){
+   html('stats',[
+    stat('请求总数',grouped(s.requests),'完成 '+fmt(s.success),'layers','blue'),
+    stat('请求成功率',pct(s.success_rate),'失败率 '+pct(s.failure_rate),'check','green'),
+    stat('首 Token',elapsed(s.ttft_ms),'TTFT 均值','clock','blue'),
+    stat('首正文',elapsed(s.first_text_ms),'可观测请求均值','file','plum'),
+    stat('请求耗时',elapsed(s.duration_ms),'完成请求均值','clock','green'),
+    stat('排队时间',elapsed(s.queue_ms),'可观测请求均值','clock','amber')
+   ].join(''));
+   recent(s,false);
+   html('outcomes',fields([['完成',fmt(s.success)],['已达输出上限',fmt(s.limited)],['失败',fmt(s.failed)],['取消',fmt(s.cancelled)],['命中请求比例',pct(s.request_hit_rate)],['复用 Token 比例',pct(s.cache_rate)]]));
+   const count=n=>numeric(n)?' · '+Number(n).toLocaleString('zh-CN')+' 条':'';
+   html('outputs',fields([['思考 Token'+count(s.reasoning_samples),fmt(s.reasoning)],['正文 Token'+count(s.content_samples),fmt(s.content)],['全部输出 Token',fmt(s.output)],['输入与输出合计',fmt(s.total)]])+`<p class="note">正文按可拆分的非思考输出统计，含格式开销。工具请求无法拆分时不计入正文样本。</p>`)
+ }else if(page==='resources'){resources(s)}
+ else if(page==='manage'){controls(s)}
+ if(page==='overview'||page==='requests')lanes(s)
+}
+function draft(s){
+ html('draftState',s.dflash===true?badge('已启用','green',true):s.dflash===false?badge('未启用'):na);
+ const v=s.accept_rate;
+ html('ringStats',`<div class="dial">
+ <svg viewBox="0 0 112 112" aria-hidden="true"><defs><linearGradient id="accept" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#54e7b7"/><stop offset="1" stop-color="#3fb7dd"/></linearGradient></defs>
+ <circle cx="56" cy="56" r="50" stroke="#2d3540" stroke-width="8" fill="none"/>
+ ${numeric(v)&&v>0?`<circle cx="56" cy="56" r="50" stroke="url(#accept)" stroke-linecap="round" stroke-width="8" fill="none" pathLength="100" stroke-dasharray="${Math.min(v,100)} 100" transform="rotate(-90 56 56)"/>`:''}</svg>
+ <b>${pct(v)}</b><small>草稿接受率</small></div>
+ <div class="fields compact">${fields([['每轮接受',fmt(s.accept_per_cycle,2)+unit(s.accept_per_cycle,'Token')],['验证轮次',fmt(s.cycles)],['实测加速比',numeric(s.speedup)?fmt(s.speedup,2)+'×':na]])}</div>`);
+ html('draftInfo',fields([['草稿模型',word(s.draft)],['异常回退',word(s.fallback)]]))
+}
+function lanes(s){
+ const el=$('lanesCard'),overview=page==='overview';
+ if(overview&&el.parentElement!==$('overview'))$('overview').insertBefore(el,$('shortTable'));
+ if(!overview&&el.parentElement!==$('requests'))$('requests').prepend(el);
+ el.hidden=overview&&!(s.active>0||s.queued>0||list(s.lanes).length);
+ html('laneStats',[inline('当前并发',fmt(s.active)+' / '+fmt(s.limit)),inline('排队',fmt(s.queued)),inline('最长等待',elapsed(s.wait_ms)),inline('单路速度',rate(s.single_tps)),inline('并发总吞吐',rate(s.concurrent_tps))].join(''));
+ const rows=list(s.lanes);
+ html('lanes',rows.length?`<table><thead><tr><th>请求</th><th>阶段</th><th>已处理 / 输入</th><th>已生成</th><th>速度</th><th>上下文占用</th><th>剩余</th><th>输出预算</th><th>等待时间</th><th>已用时间</th></tr></thead><tbody>${rows.map(r=>`<tr><td>#${word(r.id)}</td><td>${badge(r.phase,'blue')}</td><td>${fmt(r.processed)} / ${fmt(r.input)}</td><td>${fmt(r.generated)}</td><td>${rate(r.tps)}</td><td>${fmt(r.context)} · ${pct(fraction(r.context,s.context_limit))}</td><td>${fmt(r.remaining)}</td><td>${fmt(r.budget)}</td><td>${elapsed(r.queue_ms)}</td><td>${elapsed(r.age_ms)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${s.active===0&&s.queued===0?'当前没有处理中的请求':'实时请求明细暂不可用'}</div>`)
+}
+function resources(s){
+ const mem=fraction(s.memory_used,s.memory_total),pressure=s.pressure;
+ html('pressure',blank(pressure)?na:badge('内存压力 · '+pressure,pressure==='正常'?'green':'amber',true));
+ html('system',part('系统已用 / 总量',size(s.memory_used)+' / '+size(s.memory_total),mem,'--blue')+
+ fields([['Splash 进程 RSS',size(s.rss)],['Metal 已用',size(s.metal)],['Metal 峰值',size(s.metal_peak)],['Swap 已用',size(s.swap)],['Swap 增量',signedSize(s.swap_delta)],['GPU 使用率',pct(s.gpu)]])+'<div class="note">RSS、Metal 与系统统一内存可能重叠，不能直接相加。</div>');
+ html('streaming',s.streaming===true?badge('专家流式读取','amber'):s.streaming===false?badge('无专家流式读取','green'):na);
+ html('storage',part('驻留路由专家',fmt(s.experts)+' / '+fmt(s.expert_total),s.expert_rate,'--green')+
+ fields([['专家驻留比例',pct(s.expert_rate)],['内存缓存',size(s.ram_cache)]])+part('SSD 已用 / 上限',size(s.disk_cache)+' / '+size(s.disk_limit),fraction(s.disk_cache,s.disk_limit),'--plum')+
+ '<div class="note">专家驻留按引擎状态判定，不含单独按需读取的 PLE 表。</div>');
+ html('precision',fields([['模型',word(s.model)],['权重加载',word(s.weights)],['KV 缓存',word(s.kv)],['激活精度',word(s.activations)],['递归状态',word(s.state)],['缓存状态',word(s.cached_states)]]));
+ html('capacity',part('上下文已用 / 上限',fmt(s.context)+' / '+fmt(s.context_limit),fraction(s.context,s.context_limit),'--blue')+
+ fields([['剩余容量',fmt(s.remaining)+unit(s.remaining,'Token')],['并发 / 上限',fmt(s.active)+' / '+fmt(s.limit)],['当前预填充',rate(s.current_prefill_tps)],['单路速度',rate(s.single_tps)],['并发总吞吐',rate(s.concurrent_tps)]]));
+ html('params',fields(Object.entries(s.params||{}).map(([k,v])=>[k,showVal(v)]))||'<p class="empty">暂不可用</p>')
+}
+function showVal(v){return v===true?'是':v===false?'否':word(v&&typeof v==='object'?JSON.stringify(v):v)}
+
+
+const chartInfo={
+ tps:['tok/s','--blue','current_tps'],prefill_tps:['tok/s','--green','current_prefill_tps'],
+ concurrent_tps:['tok/s','--green','concurrent_tps'],single_tps:['tok/s','--blue','single_tps'],
+ ttft_ms:['ms','--amber'],first_text_ms:['ms','--plum'],duration_ms:['ms','--amber'],
+ active:['个','--blue','active'],queued:['个','--amber','queued'],metal:['GiB','--plum','metal']
+};
+let chartPoints=[],pointer=null;
+function drawChart(){
+ if(!data||page!=='overview')return;
+ const s=data,h=list(s.history).filter(p=>numeric(p.time));
+ const key=$('chartKey').value,[u,clr,now]=chartInfo[key],whole=u==='个',dec=whole?0:1;
+ const cv=x=>numeric(x)?key==='metal'?x/2**30:x:null;
+ const values=h.map(p=>cv(p[key])).filter(numeric);
+ const latest=values.at(-1),actual=now?cv(s[now]):cv(h.at(-1)?.[key]);
+ const n=numeric(actual)?actual:latest;
+ const label=numeric(actual)?(now?'当前':'最近窗口均值'):numeric(latest)?'最近有效采样':'当前';
+ const name=$('chartKey').selectedOptions[0].textContent;
+ html('liveTag',(s.online?'<i class="badgelight green"></i>':'')+(s.online?'每 2 秒':'暂停采样'));
+ html('headline',`<div class="value">${fmt(n,dec)}${unit(n,u)}<small style="font-weight:450;letter-spacing:0">${label}${name}</small></div>
+ <div class="sub">${inline('并发',fmt(s.active)+' / '+fmt(s.limit))}<span>·</span>${inline('排队',fmt(s.queued))}</div>`);
+ html('liveStats',[inline('单路',rate(s.single_tps)),inline('并发合计',rate(s.concurrent_tps)),inline('预填充',rate(s.current_prefill_tps)),inline('最长等待',elapsed(s.wait_ms))].join(''));
+ const plot=$('plot'),w=plot.clientWidth,H=plot.clientHeight;
+ if(!w||!H)return;
+ const peak=Math.max(...values,0);
+ const step=peak>0?10**Math.floor(Math.log10(peak)):1;
+ const top=whole?Math.max(1,Math.ceil(peak)):peak>0?Math.ceil(peak/step*4)*step/4:1;
+ const left=Math.max(34,String(Math.ceil(top)).length*8+14),right=w-8,bottom=H-23;
+ let end=h.at(-1)?.time,start=h[0]?.time;
+ const span=Math.max(10,end-start);
+ start=end-span;
+ const xp=t=>left+(t-start)/span*(right-left);
+ const yp=v=>bottom-v/top*(bottom-9);
+ let parts=[`<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="${esc(name)}，单位 ${u}">
+ <defs><linearGradient id="chartfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(${clr})" stop-opacity=".30"/><stop offset="1" stop-color="var(${clr})" stop-opacity=".015"/></linearGradient></defs>`];
+ const ticks=whole?Math.min(4,top):4;
+ for(let i=0;i<=ticks;i++){
+   const level=whole?Math.round(top*i/ticks):top*i/ticks;
+   const y=yp(level);
+   parts.push(`<path d="M${left} ${y}H${right}" stroke="#343b46" stroke-width="1" stroke-dasharray="${i?'3 4':'none'}"/>`);
+   if(values.length)parts.push(`<text x="${left-9}" y="${y+4}" text-anchor="end">${fmt(level,whole||level%1===0?0:top<1?3:top<10?2:1)}</text>`)
+ }
+ const xticks=Math.max(2,Math.min(7,Math.floor((w-left)/85)));
+ if(h.length)for(let i=0;i<=xticks;i++){
+   const t=start+span*i/xticks;
+   parts.push(`<text x="${xp(t)}" y="${H-3}" text-anchor="${i===0?'start':i===xticks?'end':'middle'}">${clock(t)}</text>`)
+ }
+ chartPoints=h.map(p=>({time:p.time,v:cv(p[key]),x:xp(p.time),u,dec}));
+ let segment=[];
+ function stroke(){
+   if(!segment.length)return;
+   const pt=p=>p.x.toFixed(1)+' '+yp(p.v).toFixed(1);
+   if(segment.length>1){
+     const path='M'+segment.map(pt).join('L');
+     parts.push(`<path d="${path}L${segment.at(-1).x} ${bottom}H${segment[0].x}Z" fill="url(#chartfill)"/><path d="${path}" fill="none" stroke="var(${clr})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`)
+   }
+   const p=segment.at(-1);
+   parts.push(`<circle cx="${p.x}" cy="${yp(p.v)}" r="3" stroke="var(${clr})" stroke-width="1" fill="var(${clr})"/>`);
+   segment=[]
+ }
+ for(const p of chartPoints){
+   if(!numeric(p.v)||(segment.length&&p.time-segment.at(-1).time>4.5))stroke();
+   if(numeric(p.v))segment.push(p)
+ }
+ stroke();parts.push('</svg>');
+ if(!values.length)parts.push(`<div class="centerempty"><span>${s.online?'当前窗口没有有效采样':'暂无实时趋势'}</span></div>`);
+ html('plot',parts.join(''));showTip()
+}
+function showTip(){
+ const rule=$('rule'),tip=$('tip'),pts=chartPoints;
+ if(pointer==null||!pts.length){rule.hidden=tip.hidden=true;return}
+ const p=pts.reduce((a,b)=>Math.abs(b.x-pointer)<Math.abs(a.x-pointer)?b:a);
+ rule.hidden=tip.hidden=false;rule.style.left=p.x+'px';
+ tip.innerHTML=`<strong>${clock(p.time)}</strong><br>${fmt(p.v,p.dec)}${unit(p.v,p.u)}`;
+ tip.style.left=Math.max(0,Math.min($('plot').clientWidth-tip.offsetWidth,p.x+tip.offsetWidth+14<$('plot').clientWidth?p.x+12:p.x-tip.offsetWidth-10))+'px'
+}
+$('chart').addEventListener('pointermove',e=>{pointer=e.clientX-$('chart').getBoundingClientRect().left;showTip()});
+$('chart').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){pointer=null;showTip();return}
+ if(!chartPoints.length||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ const pts=chartPoints,found=pts.findIndex(v=>v.x>=pointer);
+ const i=pointer==null?pts.length-1:Math.min(pts.length-1,Math.max(0,(found<0?pts.length-1:found)+(e.key==='ArrowLeft'?-1:1)));
+ pointer=pts[i].x;showTip()
+});
+for(const event of ['pointerleave','blur'])$('chart').addEventListener(event,()=>{pointer=null;showTip()});
+$('chartKey').addEventListener('change',()=>{pointer=null;drawChart()});
+new ResizeObserver(drawChart).observe($('plot'));
+const shades=['#2a303a','#244f67','#247989','#29a597','#4bd4ac','#94f8c9'];
+html('legend','少 '+shades.map(c=>`<i style="background:${c}"></i>`).join('')+' 多');
+let lastHeat='',hint='';
+function heat(s){
+ const items=list(s.heat);
+ html('heatTotals',[
+   highlight('总 Token',fmt(s.total)),highlight('输入',fmt(s.input)),highlight('实际预填充',fmt(s.uncached)),
+   highlight('复用',fmt(s.cached)),highlight('输出',fmt(s.output)),highlight('请求',fmt(s.requests))
+ ].join(''));
+ const key=JSON.stringify(items);
+ if(lastHeat===key)return;
+ lastHeat=key;
+ const area=$('heatGrid'),cells=new Map(),dates=new Set();
+ let peak=0;
+ for(const r of items){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isInteger(r.hour)||r.hour<0||r.hour>23)continue;
+   cells.set(r.date+' '+r.hour,r);dates.add(r.date);
+   if(numeric(r.tokens))peak=Math.max(peak,r.tokens)
+ }
+ const days=Array.from(dates).sort().reverse();
+ hint='按本机日期和小时汇总输入与输出 Token，缓存不重复累加。仅显示有请求的日期。';
+ $('heatHint').textContent=hint;
+ $('heatRange').textContent=days.length?days.length+' 个活跃日':'';
+ if(!days.length){html('heatGrid','<div class="empty" style="grid-column:1/-1">该范围内暂无请求记录</div>');return}
+ let cellsHtml='<span class="hour">日期 / 小时</span>';
+ for(let h=0;h<24;h++)cellsHtml+=`<span class="hour">${pad(h)}</span>`;
+ for(const d of days){
+   cellsHtml+=`<span class="date">${d}</span>`;
+   for(let h=0;h<24;h++){
+     const rec=cells.get(d+' '+h),v=rec?.tokens;
+     const level=numeric(v)&&v>0&&peak>0?Math.min(5,Math.ceil(5*Math.sqrt(v/peak))):0;
+     const label=d+' '+pad(h)+':00 · '+(rec?(numeric(v)?fmt(v)+' Token':'Token 暂不可用')+' · '+(numeric(rec.requests)?fmt(rec.requests)+' 次请求':'请求数暂不可用'):'无记录');
+     cellsHtml+=`<span class="sq" style="background:${shades[level]}" title="${esc(label)}" ${rec?'tabindex="0" role="img" aria-label="'+esc(label)+'" data-label="'+esc(label)+'"':''}></span>`
+   }
+ }
+ html('heatGrid',cellsHtml)
+}
+for(const evt of ['pointerover','focusin'])$('heatGrid').addEventListener(evt,e=>{$('heatHint').textContent=e.target.dataset.label||hint});
+for(const evt of ['pointerleave','focusout'])$('heatGrid').addEventListener(evt,()=>{$('heatHint').textContent=hint});
+const phase=s=>blank(s)?na:badge(s,s==='完成'?'green':s==='失败'?'red':s==='达上限'?'amber':'');
+function recent(s,short){
+ const rs=list(s.recent);
+ detailRows=short?rs.slice(0,5):rs;
+ let body=`<div class="empty">所选范围暂无请求</div>`;
+ if(detailRows.length)body=`<table><thead><tr><th>时间</th><th>状态</th><th>缓存来源</th><th>输入</th><th>复用</th><th>输出</th><th>生成速度</th><th>首 Token</th>${short?'':'<th>首正文</th><th>完整耗时</th>'}<th>查看</th></tr></thead><tbody>${detailRows.map((r,i)=>`<tr>
+ <td><small>${numeric(r.time)?day(r.time).slice(5):na}</small>　${clock(r.time)}</td><td>${phase(r.state)}</td>
+ <td>${word(r.cache_type)}</td><td>${fmt(r.input)}</td><td>${fmt(r.cached)}</td><td>${fmt(r.output)}</td>
+ <td>${rate(r.tps)}</td><td>${elapsed(r.ttft_ms)}</td>${short?'':`<td>${elapsed(r.first_text_ms)}</td><td>${elapsed(r.duration_ms)}</td>`}
+ <td><button class="link" data-row="${i}">明细 ${icon('next')}</button></td></tr>`).join('')}</tbody></table>`;
+ if(short)html('shortTable',`<article class="panel nopad"><div class="title"><h2>最近请求</h2><a href="#requests" class="link">全部明细 ${icon('next')}</a></div><div class="scroller">${body}</div></article>`);
+ else html('recent',body)
+}
+function details(title,body){
+ $('detailTitle').textContent=title;$('detailBody').innerHTML=body;
+ $('detail').showModal();$('detail').scrollTop=0
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-row]');if(!b)return;
+ const r=detailRows[Number(b.dataset.row)];if(!r)return;
+ details('请求 #'+(r.id??'—'),'<div class="fields compact">'+fields([
+  ['时间',day(r.time)+' '+clock(r.time)],['模型',word(r.model)],['状态',phase(r.state)],
+  ['缓存来源',word(r.cache_type)],['输入 / 复用',fmt(r.input)+' / '+fmt(r.cached)],['复用比例',pct(fraction(r.cached,r.input))],
+  ['输出总数',fmt(r.output)],['思考 Token',fmt(r.reasoning)],['正文 Token',fmt(r.content)],
+  ['预填充速度',rate(r.prefill_tps)],['生成速度',rate(r.tps)],['首 Token',elapsed(r.ttft_ms)],['首正文',elapsed(r.first_text_ms)],
+  ['排队时间',elapsed(r.queue_ms)],['完整耗时',elapsed(r.duration_ms)],['接受 / 提出草稿',fmt(r.accepted)+' / '+fmt(r.drafted)],['验证轮次',fmt(r.cycles)]
+ ])+'</div>')
+});
+$('detailClose').onclick=()=>$('detail').close();
+$('notes').onclick=()=>{
+ const notes=Object.entries(data?.notes||{}).map(([k,v])=>`<h3>${esc(k)}</h3><p>${showVal(v)}</p>`).join('');
+ details('指标说明',`<h3>实测与计算</h3><p>服务状态、Token 和硬件计数来自本机引擎或系统。速率、均值、命中率与比例根据可用计数计算。引擎未报告或无法可靠拆分时显示“暂不可用”。</p>
+ <h3>统计范围</h3><p>会话统计对应本次引擎运行。累计统计按保留记录汇总。筛选影响请求统计、热力图、明细和导出。实时趋势、硬件和 DFlash2 显示当前引擎数据。</p>
+ <h3>缓存与速度</h3><p>缓存命中率按复用 Token 除以输入 Token 加权。请求命中率表示有复用的请求占比。预填充速度不含已复用的输入。SSD 恢复不一定跨重启。曲线按实时窗口采样，空白表示没有可用值。</p>${notes}`)
+};
+
+
+const labels={start:'启动服务',stop:'停止服务',restart:'平滑重启',load:'加载模型',unload:'卸载模型',clear_cache:'清理缓存',reset_stats:'重置统计',concurrency:'应用并发设置'};
+const messages={
+ start:'启动本机 Splash 并加载主模型。请先退出其他本地推理服务，避免争用统一内存。',
+ stop:'停止本机 Splash，释放监听端口与模型内存。OpenCode 需要在服务重新启动后才能继续推理。',
+ restart:'等待服务安全退出并重新加载模型。重启期间暂时不能发送新请求。',
+ load:'加载主模型及草稿。若模型已因空闲卸载，将发送本地唤醒请求，产生少量 Token。',
+ unload:'释放已加载的模型内存。服务保持监听，下次请求将重新加载。',
+ clear_cache:'仅清理本机 Splash R2 的 SSD 缓存。请先停止服务。后续请求需要重新预填充。',
+ reset_stats:'重置全部本地历史统计，包括当前筛选范围以外的记录。执行前请确认已导出需要的数据。',
+ concurrency:'运行期间更改并发上限需要平滑重启。重启期间请勿发送新请求。'
+};
+const statusLine=s=>[inline('服务',word(s.service)),inline('活跃',fmt(s.active)),inline('排队',fmt(s.queued))].join('　');
+const occupied=s=>s.online&&(!numeric(s.active)||!numeric(s.queued)||s.active>0||s.queued>0);
+function blocked(action,s,n){
+ if(unsafe||!s?.csrf)return '监控状态不可用，请先刷新。';
+ if(['stop','restart','unload','concurrency'].includes(action)&&occupied(s))return '有进行中的任务或任务状态未明，请稍后重试。';
+ if(action==='start'&&s.online)return '服务正在运行。';
+ if(['stop','restart','unload'].includes(action)&&!s.online)return '请先启动服务。';
+ if(action==='load'&&s.loaded)return '模型已加载。';
+ if(action==='unload'&&!s.loaded)return '没有已加载的模型。';
+ if(action==='clear_cache'&&s.online)return '请先停止服务。';
+ if(action==='concurrency'&&!list(s.allowed).includes(n))return '该上限尚未验证。';
+ if(action==='concurrency'&&s.configured_limit===n&&(!s.online||s.limit===n))return '当前已使用此设置。';
+ return ''
+}
+function controls(s){
+ html('controlActive',inline('活跃',fmt(s.active))+'　'+inline('排队',fmt(s.queued))+'　'+inline('最长等待',elapsed(s.wait_ms)));
+ html('loadStatus',!s.online?badge('未连接'):s.loaded?badge('已加载','green'):badge(s.service,'amber'));
+ html('loadedName',word(s.model||list(s.models)[0]));
+ html('retained',inline('历史保留',fmt(s.retention_days)+' 天')+'　'+inline('SSD 缓存',size(s.disk_cache)));
+ const ls=list(s.allowed).filter(v=>Number.isInteger(v)&&v>=1);
+ html('configLimits',inline('生效上限',fmt(s.limit))+'　'+inline('配置上限',fmt(s.configured_limit)));
+ if(html('limit',ls.map(v=>`<option value="${v}">${v} 路</option>`).join('')||'<option value="">暂无已验证档位</option>')){
+   if(ls.includes(s.configured_limit))$('limit').value=String(s.configured_limit)
+ }
+ $('limit').disabled=unsafe||pending||!ls.length||occupied(s);
+ for(const b of $$('[data-action]')){
+   const action=b.dataset.action,reason=blocked(action,s,Number($('limit').value));
+   b.disabled=pending||!!reason;b.title=reason||messages[action]
+ }
+ if($('confirmBox').open)html('confirmStatus',statusLine(s))
+}
+async function request(path,options={},timeout=8000){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);
+ try{
+   const res=await fetch(path,{...options,signal:ctl.signal,cache:'no-store',redirect:'error',credentials:'same-origin'});
+   const obj=await res.json();
+   if(!res.ok)throw Error(obj.message||'监控接口无响应。');
+   return obj
+ }finally{clearTimeout(timer)}
+}
+function ask(title,message,caption,red=false){
+ return new Promise(resolve=>{
+   const box=$('confirmBox'),go=$('proceed');
+   $('confirmTitle').textContent=title;$('confirmMsg').textContent=message;
+   html('confirmStatus',statusLine(data));
+   go.className=red?'danger':'primary';go.textContent=caption;
+   box.returnValue='';box.onclose=()=>resolve(box.returnValue==='yes');
+   $('dismiss').onclick=()=>box.close('');go.onclick=()=>box.close('yes');box.showModal();$('dismiss').focus()
+ })
+}
+async function act(action){
+ if(pending||!Object.hasOwn(labels,action))return;
+ const n=Number($('limit').value),blockedNow=blocked(action,data,n);
+ if(blockedNow){notify(blockedNow);return}
+ pending=true;controls(data);
+ const second=['clear_cache','reset_stats','concurrency'].includes(action),red=['clear_cache','reset_stats','stop'].includes(action);
+ const subject=action==='concurrency'?'将并发上限设为 '+n+' 路':labels[action];
+ const token=data.csrf;
+ const send=(confirmed,confirm)=>request('/api/action',{
+   method:'POST',headers:{'Content-Type':'application/json','X-CSRF':token},
+   body:JSON.stringify({action,confirmed,confirm,limit:action==='concurrency'?n:undefined})
+ },190000);
+ try{
+   if(!await ask(subject,messages[action],second?'继续':labels[action],red))return;
+   let challenge;
+   if(second){
+     const check=await send(false);
+     if(!check.confirm){notify(check.message||'操作无法继续。');return}
+     challenge=check.confirm;
+     if(!await ask('再次确认',subject+'。'+(check.message||messages[action]),'确认'+labels[action],red))return
+   }
+   const reason=blocked(action,data,n);
+   if(reason||token!==data.csrf){notify(reason||'服务状态已变化，请刷新后重试。');return}
+   notify('正在'+subject+'…',190000);
+   const done=await send(true,challenge);
+   notify(done.message||(done.ok?'操作完成。':'操作未完成。'),7000)
+ }catch(e){notify('未确认操作结果，请核对服务和日志后再试。',9000)}
+ finally{pending=false;if(data)controls(data);pull()}
+}
+$$('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action)));
+$('limit').onchange=()=>controls(data);
+let logsBusy=false,lastLines='';
+async function logs(){
+ if(paused||logsBusy||page!=='manage'||document.hidden)return;
+ logsBusy=true;
+ try{
+   const d=await request('/api/logs');
+   if(paused||page!=='manage')return;
+   const text=list(d.lines).join('\n')||'当前没有可显示的日志。';
+   if(lastLines!==text){$('logs').textContent=lastLines=text;$('logs').scrollTop=$('logs').scrollHeight}
+ }catch(e){$('logs').textContent=lastLines='日志暂不可用。'}
+ finally{logsBusy=false}
+}
+$('logsSwitch').onclick=()=>{
+ paused=!paused;$('logsSwitch').textContent=paused?'恢复滚动':'暂停滚动';if(!paused)logs()
+};
+function warn(msg){
+ $('warn').textContent=msg;$('warn').hidden=!msg;
+ if(unsafe){$('export').disabled=true;$('exportBox').hidden=true;$$('[data-action]').forEach(b=>b.disabled=true)}
+}
+async function pull(){
+ if(loading){again=true;return}
+ loading=true;
+ const current=seq;
+ $('refresh').disabled=true;
+ try{
+   const next=await request('/api/status'+query());
+   if(current!==seq)return;
+   if(first&&!next.online&&scope==='session'&&current===0){scope='all';again=true;first=false;return}
+   first=false;data=next;unsafe=next.collect_ok===false;
+   render();$('export').disabled=unsafe;
+   warn(unsafe?'采集异常，保留上次可用数据。请检查服务与运行日志。':next.collect_errors>0?'部分运行记录无法完整解析，统计只包含可核验项。':'');
+   if(page==='manage')logs()
+ }catch(e){
+   if(current!==seq)return;
+   unsafe=true;
+   html('state',badge('监控断开','red',true));
+   if(!data){$('subhead').textContent='未取得服务状态';$('stats').hidden=true}
+   warn(data?'监控连接中断，当前显示上次可用数据。恢复后自动刷新。':'无法读取本地监控数据。请确认监控服务已启动。')
+ }finally{
+   loading=false;$('refresh').disabled=false;
+   if(again){again=false;pull()}
+ }
+}
+$('refresh').onclick=()=>pull();
+$('export').onclick=()=>{
+ $('exportBox').hidden=!$('exportBox').hidden;
+ $('export').setAttribute('aria-expanded',String(!$('exportBox').hidden))
+};
+function closeExport(){$('exportBox').hidden=true;$('export').setAttribute('aria-expanded','false')}
+document.addEventListener('click',e=>{if(!e.target.closest('#export'))closeExport()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeExport()});
+$$('[data-scope]').forEach(b=>b.onclick=()=>{
+ scope=b.dataset.scope;showFilters();refreshFilters()
+});
+$('model').onchange=()=>{selectedModel=$('model').value;refreshFilters()};
+$('range').onchange=()=>{
+ const custom=$('range').value==='custom';
+ $('customDates').hidden=!custom;
+ if(custom){
+   if(!$('end').value)$('end').value=localDate(new Date());
+   if(!$('start').value)$('start').value=$('end').value;
+   $('start').focus();return
+ }
+ range=$('range').value;refreshFilters()
+};
+$('pickDates').onclick=()=>{
+ const start=$('start').value,end=$('end').value;
+ if(!start||!end||start>end){notify('请选择有效日期，结束日期不能早于开始日期。');return}
+ range='custom';dates={start,end};refreshFilters()
+};
+window.addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+setInterval(()=>{if(!document.hidden&&!loading)pull()},2000);
+showFilters();route();pull();
+</script>
+</body>
+</html>

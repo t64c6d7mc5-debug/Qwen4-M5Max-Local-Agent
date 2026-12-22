@@ -1,0 +1,111 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "omlx-local/Qwen4-35B-A3B-oQ8e-mtp",
+  "enabled_providers": [
+    "omlx-local",
+    "omlx-summary"
+  ],
+  "share": "disabled",
+  "websearch": false,
+  "warming": false,
+  "compaction": {
+    "background": false
+  },
+  "providers": {
+    "omlx-local": {
+      "name": "Splash R3",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:18193/v1"
+      },
+      "models": {
+        "Qwen4-35B-A3B-oQ8e-mtp": {
+          "name": "Qwen4-35B-A3B-oQ8e-mtp",
+          "compatibility": {
+            "reasoningField": "reasoning_content",
+            "maxTokensField": "max_tokens",
+            "streamUsage": true
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 205824,
+            "input": 189440,
+            "output": 16384
+          },
+          "body": {
+            "chat_template_kwargs": {
+              "reasoning_effort": "xhigh",
+              "enable_thinking": true,
+              "preserve_thinking": true
+            },
+            "max_tokens": 16384
+          }
+        }
+      }
+    },
+    "omlx-summary": {
+      "name": "Splash R3 · 自动摘要",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:18193/v1"
+      },
+      "models": {
+        "Qwen4-35B-A3B-oQ8e-mtp": {
+          "name": "Qwen4-35B-A3B-oQ8e-mtp",
+          "compatibility": {
+            "reasoningField": "reasoning_content",
+            "maxTokensField": "max_tokens",
+            "streamUsage": true
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": []
+            }
+          },
+          "limit": {
+            "context": 205824,
+            "input": 189440,
+            "output": 16384
+          },
+          "body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false,
+              "preserve_thinking": true
+            },
+            "max_tokens": 16384,
+            "reasoning_effort": "none"
+          }
+        }
+      }
+    }
+  },
+  "agents": {
+    "compaction": {
+      "model": "omlx-summary/Qwen4-35B-A3B-oQ8e-mtp"
+    }
+  }
+}

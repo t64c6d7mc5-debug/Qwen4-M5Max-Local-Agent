@@ -1,0 +1,17 @@
+report/build/
+report/graphics/
+report/xlsxQA/
+node_modules/
+bench/*
+!bench/*.py
+!bench/inventory.txt
+runtime/*
+!runtime/*.py
+!runtime/start.sh
+!runtime/index.html
+!runtime/allowed.txt
+!runtime/concurrency.txt
+migration/*
+!migration/*.py
+*.app/
+*.bundle/

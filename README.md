@@ -1,5 +1,15 @@
 # Qwen4 M5 Max Local Agent
 
+## Splash R3 · OpenCode Desktop
+
+[简体中文](README.zh-CN.md) · [R3 source and setup](splash-r3/) · [Release downloads](https://github.com/t64c6d7mc5-debug/Qwen4-M5Max-Local-Agent/releases/tag/splash-r3) · [Technical whitepaper](splash-r3/reports/Whitepaper.zh-CN.pdf) · [Excel](splash-r3/reports/Performance.xlsx)
+
+The R3 release adds the Splash 1.9.1 integration, Chinese dashboard, macOS launcher sources, compaction profiles, migration and rollback logic, benchmark drivers and anonymized measurements. The tested M5 Max has 64 GB unified memory. The 47-request production window had a median decode rate of **97.32 tok/s**. The eight-stream **838.61 tok/s** figure is aggregate throughput for a shared 32K prefix.
+
+The public installer stages an isolated project. Supply the upstream model, tokenizer, draft, Splash archive and OpenCode separately. See [verification and limitations](splash-r3/REPRODUCE.md). The earlier oMLX setup below is retained for historical use.
+
+## Earlier oMLX release
+
 **Experimental · v0.1.0-alpha · production evaluation PARTIAL**
 
 A version-pinned Apple Silicon deployment preview for the full Qwen4-35B-A3B-oQ8e-mtp checkpoint. It uses the official oMLX 0.8.5 and Qwen Code 0.29.4 stack, with two narrow integrations for native MP4 handling and fixed-budget Agent recovery.

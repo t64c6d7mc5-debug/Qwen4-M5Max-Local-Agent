@@ -1,0 +1,41 @@
+{
+  "model": "omlx-local/Qwen4-35B-A3B-oQ8e-mtp#xhigh",
+  "agents": {
+    "compaction": {
+      "model": "omlx-summary/Qwen4-35B-A3B-oQ8e-mtp"
+    }
+  },
+  "providers": {
+    "omlx-local": {
+      "models": {
+        "Qwen4-35B-A3B-oQ8e-mtp": {
+          "body": {
+            "reasoning_effort": "xhigh",
+            "chat_template_kwargs": {
+              "reasoning_effort": "xhigh",
+              "enable_thinking": true,
+              "preserve_thinking": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "commands": {
+    "longform": {
+      "description": "分批写长文，每轮五段，发送「继续」衔接下一批",
+      "template": "长篇分批交付。同一篇作品按用户的原始要求逐批完成。保留全部段落、顺序与指定篇幅，单批交付 5 段，收到“继续”后在本会话衔接下一批，不重复前文。第一批才写标题，最后一批才写结束标记。各批只写原文，不插进度、说明、提纲或分批标记。先前出现的人名和情节保持连贯。每个段落正文一次成稿，自然展开，以符合指定的篇幅。不要调用工具。\n$ARGUMENTS",
+      "model": "omlx-local/Qwen4-35B-A3B-oQ8e-mtp#xhigh"
+    },
+    "full-list": {
+      "description": "完整整理长清单，按原始字段逐条核对",
+      "template": "## 大篇幅交付\n当用户要求完整的长文或整份清单时，最终答复必须覆盖所有项目。把最终答复当作唯一的完整稿，按章节或编号依序写到末尾。创作时以情节与篇章衔接为纲，按约定的自然段篇幅展开；整理已有资料时直接依据原始数据和排序关系逐项转写，保留每个字段。核对开头、结尾、段数和要求的标记。若遇到长度中断且需要续写，衔接最后一条已完成的内容，不重复前文。\n\n$ARGUMENTS",
+      "model": "omlx-local/Qwen4-35B-A3B-oQ8e-mtp#xhigh"
+    },
+    "proofread": {
+      "description": "按同一会话的原始要求校对分批长文，列出遗漏和需要替换的完整段落",
+      "template": "核对本会话已交付的各批文稿与用户原始要求。检查段数、顺序、篇幅、指定词、错别字、英文杂字、重复段和多余说明。仅列出确切要删除的行和需要替换的完整段落，每个替换段各占一行。其余保持原样。不使用工具。\n$ARGUMENTS",
+      "model": "omlx-local/Qwen4-35B-A3B-oQ8e-mtp#xhigh"
+    }
+  }
+}

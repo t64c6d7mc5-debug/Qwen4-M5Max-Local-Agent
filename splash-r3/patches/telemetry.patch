@@ -1,0 +1,60 @@
+--- a/server/dialects/openai.py
++++ b/server/dialects/openai.py
+@@ -4,4 +4,26 @@
+ 
+ from functools import partial
++import json as _json
++import time as _time
++
++def _r2_result(job,collected):
++    # No prompts, user IDs, arguments, model text or reasoning ever enter this record.
++    try:
++        result = collected.result
++        lat = result.metrics["request_latency"]
++        sm = job.sampling
++        values = dict(id=job.engine_request_id, reasoning=job.reasoning_tokens,
++            first_text_ms=getattr(job,"_r2_body",None),
++            total_ms=round((_time.monotonic()-job._r2_start)*1000,3),
++            prefill_ms=lat.get("start_to_first_token_ms"), decode_ms=lat.get("first_token_to_done_ms"),
++            queue_ms=lat.get("queue_to_start_ms"), ttft_ms=lat.get("ttft_ms"),drafted=result.drafted_tokens, accepted=result.accepted_draft_tokens,
++            cycles=result.draft_cycles,source=result.cache.state_source,tools=bool(collected.called),
++            tps=lat.get("stream_tokens_per_second"),finish=result.reason,budget=job.max_new_tokens,
++            history=job._r2_history,images=job._r2_images,limited=job.thinking_token_budget is not None,
++            sampling=[sm.temperature,sm.top_p,sm.top_k,getattr(sm,"min_p",None),getattr(sm,"repetition_penalty",None),sm.presence_penalty,sm.frequency_penalty])
++        __import__("os").write(1,("R2METRIC "+_json.dumps(values,allow_nan=False,separators=(",",":"))+"\n").encode())
++    except Exception:
++        print("R2METRIC_UNAVAILABLE",flush=True)
++
+ 
+ from .. import request_fields
+@@ -28,7 +50,11 @@
+     """Prepare a Chat or text completion, and the answer that writes its
+     output: whole, or as a stream."""
++    _started = _time.monotonic()
+     streamed, flags = request_fields.generation(body)
+     stream_options = _stream_options(body)
+     job = prepare(body, deadline=deadline, flags=flags)
++    job._r2_start = _started
++    job._r2_history = any(isinstance(m,dict) and bool(m.get("reasoning_content")) for m in (body.get("messages") or [])) if chat else False
++    job._r2_images = bool(next(_image_paths(body),None)) if chat else False
+     if streamed:
+         return job, partial(stream, exchange, stream_options=stream_options, chat=chat)
+@@ -63,4 +89,5 @@
+ def complete(exchange, job, *, chat):
+     collected = exchange.collect(job)
++    _r2_result(job,collected)
+     model = exchange.app.response_model
+     if not chat:
+@@ -92,4 +119,6 @@
+ 
+     def payload(field, text):
++        if field == "content" and text and not hasattr(job,"_r2_body"):
++            job._r2_body = round((_time.monotonic()-job._r2_start)*1000,3)
+         return {field: text} if chat else text
+ 
+@@ -124,4 +153,5 @@
+         )
+         result = collected.result
++        _r2_result(job,collected)
+         exchange.sse(
+             chunk(
